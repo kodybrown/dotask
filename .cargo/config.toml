@@ -1,2 +1,11 @@
 [build]
-target-dir = "/tmp/_rust/dotask/target"
+# Portable Cargo-only fallback. Launchers supply a mirrored per-checkout target
+# through CARGO_TARGET_DIR so concurrent worktrees never share build outputs.
+target-dir = "/tmp/_code/dotask/target"
+
+# Cargo-only developer commands inherit protected scratch too. Explicit caller
+# settings still win; launchers resolve the Windows native spelling as needed.
+[env]
+TEMP = "/tmp/_code"
+TMP = "/tmp/_code"
+TMPDIR = "/tmp/_code"

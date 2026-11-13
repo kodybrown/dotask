@@ -2,10 +2,12 @@
 setlocal DisableDelayedExpansion
 pushd "%~dp0" || exit /b 1
 
-rem Keep scratch under the cleanup-excluded Rust root, with a short Windows
+rem Keep scratch under the cleanup-excluded _code root, with a short Windows
 rem prefix so deeply nested shared-task revision paths retain their path budget.
 rem Nested launchers reuse this base rather than adding another nested prefix.
-if not defined DOTASK_DEV_TEMP_ROOT set "DOTASK_DEV_TEMP_ROOT=%TEMP%\_rust"
+if not defined DOTASK_DEV_TEMP_ROOT set "DOTASK_DEV_TEMP_ROOT=%CD:~0,2%\tmp\_code"
+rem CMD directory builtins need native separators, including caller overrides.
+set "DOTASK_DEV_TEMP_ROOT=%DOTASK_DEV_TEMP_ROOT:/=\%"
 if not exist "%DOTASK_DEV_TEMP_ROOT%" mkdir "%DOTASK_DEV_TEMP_ROOT%" 2>nul
 if not exist "%DOTASK_DEV_TEMP_ROOT%" (
   >&2 echo Could not create the protected development temporary directory.
@@ -14,6 +16,10 @@ if not exist "%DOTASK_DEV_TEMP_ROOT%" (
 )
 set "TEMP=%DOTASK_DEV_TEMP_ROOT%"
 set "TMP=%DOTASK_DEV_TEMP_ROOT%"
+if not defined GOCACHE set "GOCACHE=%CD:~0,2%\tmp\_code\dotask\go\objects"
+if not defined GOTMPDIR set "GOTMPDIR=%DOTASK_DEV_TEMP_ROOT%"
+rem Mirror this physical checkout path; preserve an explicit caller override.
+if not defined CARGO_TARGET_DIR set "CARGO_TARGET_DIR=/tmp/_code/%CD::=%/target"
 
 :create_temp
 set "dotask_bootstrap_dir=%TEMP%\dotask-bootstrap-%RANDOM%-%RANDOM%"

@@ -60,7 +60,7 @@ public sealed class HelpAndShellTests
       Assert.Contains("--input", result.StandardOutput);
     }
     Assert.False(File.Exists(Path.Combine(project.Root, "target-ran")));
-    Assert.False(Directory.Exists(Path.Combine(temporary, "_dotnet", "dotask")));
+    Assert.False(Directory.Exists(Path.Combine(temporary, "dotask", "dotnet")));
   }
 
   [Theory]

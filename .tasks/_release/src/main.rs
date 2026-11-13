@@ -3,6 +3,9 @@ use anyhow::{bail, ensure, Context, Result};
 use serde_json::Value;
 use std::{collections::BTreeMap, path::PathBuf, process::Command};
 mod release;
+#[allow(dead_code)]
+#[path = "../../../src/dotask-cli/src/temporary.rs"]
+mod temporary;
 fn root() -> PathBuf {
   PathBuf::from(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2).unwrap().into()
 }

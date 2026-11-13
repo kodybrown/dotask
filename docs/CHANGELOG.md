@@ -1596,3 +1596,23 @@ acceptance, installation, and publication.
   regressions pass; the project Release/custom cases failed against the old task.
   Scoped C# formatting, catalog, documentation and whitespace checks pass, and
   evaluated Rust/.NET outputs remain external. The comprehensive suite was not run.
+
+### 2026-11-13 Consolidate generated output beneath /tmp/_code
+
+- Move Cargo/bootstrap output, task compiler caches, sessions, SDK-test reports,
+  staging and CI delivery scratch beneath the protected `/tmp/_code` root.
+  Launchers isolate Cargo output by full checkout path and preserve explicit
+  overrides; repository `.NET` output follows the user-level MSBuild policy.
+- Deliver the finished native command, installer helper, license and complete
+  SDK inventory from public `build` to `artifacts/releases/<os>-<arch>/`.
+  Preserve unrelated release files and reject linked SDK destinations.
+- Resolve declared project/scratch aliases for declarative file actions while
+  continuing to refuse descendant links. Native installer fixtures use the
+  physical protected root so DoInstall retains its stricter link checks.
+- Document the output/delivery contract and the preference for DoTask, shared
+  tasks and declarative `.task` workflows before custom helper scripts.
+- Verification: Windows fast/native gates and the complete extra verification
+  passed, including 395 C# tests and both prebuilt-tool Go installer acceptances.
+  Portable/installer acceptance, private-content scans, repeated delivery,
+  linked-destination refusal, evaluated output paths and workflow lint passed.
+  Native Linux/macOS execution was not run locally.

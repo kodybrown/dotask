@@ -27,6 +27,9 @@ internal static class RustArtifacts
     foreach (var arg in args) {
       process.StartInfo.ArgumentList.Add(arg);
     }
+    // Consumer fixtures own their Cargo config. The source launcher's checkout
+    // override must not let a synthetic package replace real native artifacts.
+    process.StartInfo.Environment.Remove("CARGO_TARGET_DIR");
     if (options is not null) {
       process.StartInfo.Environment["DOTASK_CACHE_HOME"] = options.CacheDirectory;
       process.StartInfo.Environment["DOTASK_PRIVATE_TASKS"] = options.PrivateDirectory;
@@ -52,7 +55,7 @@ internal static class RustArtifacts
     // Tests execute an immutable physical snapshot. Repository verification can
     // rebuild normal Cargo output on Windows without locking a live executable.
     var source = Path.Combine(TargetDirectory.Value, "release");
-    var destination = Path.Combine(Path.GetTempPath(), "_rust", "dotask-native-tests", Guid.NewGuid().ToString("N"));
+    var destination = Path.Combine(Path.GetTempPath(), "dotask-rust", "dotask-native-tests", Guid.NewGuid().ToString("N"));
     Directory.CreateDirectory(destination);
     foreach (var name in new[] { "dotask", "dotask-doinstall-create-installer" }) {
       var file = name + (OperatingSystem.IsWindows() ? ".exe" : "");

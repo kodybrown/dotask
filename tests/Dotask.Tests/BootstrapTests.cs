@@ -43,9 +43,9 @@ public sealed class BootstrapTests
     var report = result.StandardOutput.Split('\n').Single(line => line.StartsWith("REPORT:", StringComparison.Ordinal))[7..];
     using var json = JsonDocument.Parse(report);
     var temporary = json.RootElement.GetProperty("temp").GetString()!.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-    Assert.Equal("_rust", Path.GetFileName(temporary));
-    Assert.Equal(fixture.Identity, File.ReadAllText(Path.Combine(Path.GetDirectoryName(temporary)!, "bootstrap-owner")));
-    Assert.Empty(Directory.EnumerateDirectories(temporary, "dotask-bootstrap*"));
+    Assert.Equal(Path.GetFullPath("/tmp/_code"), Path.GetFullPath(temporary));
+    var stagedDirectory = Path.GetDirectoryName(json.RootElement.GetProperty("assembly").GetString()!)!;
+    Assert.False(Directory.Exists(stagedDirectory));
   }
 
   [Fact]
@@ -54,7 +54,7 @@ public sealed class BootstrapTests
     using var fixture = new Fixture();
     // Bootstrap must leave a previously inspected release artifact untouched,
     // including when compilation fails before a runner can be staged.
-    var release = Path.Combine(Path.GetTempPath(), "_rust", "dotask-bootstrap-tests", fixture.Identity,
+    var release = Path.Combine(Path.GetTempPath(), "dotask-rust", "dotask-bootstrap-tests", fixture.Identity,
       "release", OperatingSystem.IsWindows() ? "dotask.exe" : "dotask");
     Directory.CreateDirectory(Path.GetDirectoryName(release)!);
     File.WriteAllText(release, "previous inspected distribution");
@@ -112,7 +112,7 @@ public sealed class BootstrapTests
         name = "dotask"
         path = "src/main.rs"
         """);
-      var cargoOutput = Path.Combine(Path.GetTempPath(), "_rust", "dotask-bootstrap-tests", Identity).Replace('\\', '/');
+      var cargoOutput = Path.Combine(Path.GetTempPath(), "dotask-rust", "dotask-bootstrap-tests", Identity).Replace('\\', '/');
       Project.Write(".cargo/config.toml", "[build]\ntarget-dir = \"" + cargoOutput + "\"\n");
       Project.Write("src/helper.rs", "fn main() { }");
       Project.Write("src/main.rs", """
@@ -188,7 +188,7 @@ public sealed class BootstrapTests
           ["DOTASK_DEV_TEMP_ROOT"] = useDefaultTemp ? null : Temporary,
           // The fixture uses the same package and binary names as real dotask.
           // Never let an inherited checkout override overwrite the live outputs.
-          ["CARGO_TARGET_DIR"] = Path.Combine(Path.GetTempPath(), "_rust", "dotask-bootstrap-tests", Identity)
+          ["CARGO_TARGET_DIR"] = Path.Combine(Path.GetTempPath(), "dotask-rust", "dotask-bootstrap-tests", Identity)
         },
         CaptureOutput = true,
         ThrowOnError = false

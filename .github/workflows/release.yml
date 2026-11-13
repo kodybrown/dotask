@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+env:
+  DOTASK_DEV_TEMP_ROOT: /tmp/_code
+  TMPDIR: /tmp/_code
+
 concurrency:
   group: release-${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: false
@@ -33,6 +37,19 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+      - name: Prepare protected generated-output root
+        shell: pwsh
+        run: |
+          $tempAlias = [IO.Path]::GetFullPath('/tmp')
+          if ($env:RUNNER_OS -eq 'Windows' -and !(Test-Path -LiteralPath $tempAlias)) {
+            New-Item -ItemType Junction -Path $tempAlias -Target $env:RUNNER_TEMP | Out-Null
+          }
+          $root = [IO.Path]::GetFullPath('/tmp/_code')
+          New-Item -ItemType Directory -Path $root -Force | Out-Null
+          "DOTASK_DEV_TEMP_ROOT=$root" >> $env:GITHUB_ENV
+          "TEMP=$root" >> $env:GITHUB_ENV
+          "TMP=$root" >> $env:GITHUB_ENV
+          "TMPDIR=$root" >> $env:GITHUB_ENV
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version: '1.26.6'
@@ -41,12 +58,12 @@ jobs:
         env:
           # Integration tests and package checks run from temporary projects
           # outside this checkout's global.json.
-          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+          DOTNET_INSTALL_DIR: /tmp/_code/toolchains/dotnet
         with:
           global-json-file: global.json
       - name: Verify the pinned .NET SDK outside the checkout
         shell: pwsh
-        working-directory: ${{ runner.temp }}
+        working-directory: /tmp/_code
         run: |
           $pin = Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'global.json') -Raw | ConvertFrom-Json
           $selected = dotnet --version
@@ -66,36 +83,36 @@ jobs:
           cargo run --quiet --locked --package dotask-release -- version
       - name: Download and verify pinned published doinstall tools
         env:
-          TOOLS_OUTPUT: ${{ runner.temp }}/doinstall-bundle
+          TOOLS_OUTPUT: /tmp/_code/dotask/doinstall-bundle
         run: cargo run --quiet --locked --package dotask-release -- prepare --output "$TOOLS_OUTPUT"
       - name: Verify standalone project with published tools (Windows)
         if: runner.os == 'Windows'
         shell: cmd
         env:
-          DOINSTALL_TOOL_DIR: ${{ runner.temp }}/doinstall-bundle/tools
+          DOINSTALL_TOOL_DIR: /tmp/_code/dotask/doinstall-bundle/tools
         run: build.cmd test-all
       - name: Verify standalone project with published tools (Linux)
         if: runner.os != 'Windows'
         env:
-          DOINSTALL_TOOL_DIR: ${{ runner.temp }}/doinstall-bundle/tools
+          DOINSTALL_TOOL_DIR: /tmp/_code/dotask/doinstall-bundle/tools
         run: ./build.sh test-all
       - name: Package inspected build and exercise both native deliveries (Windows)
         if: runner.os == 'Windows'
         shell: cmd
         env:
-          DOINSTALL_TOOL_DIR: ${{ runner.temp }}/doinstall-bundle/tools
-          RELEASE_OUTPUT: ${{ runner.temp }}/dotask-release
+          DOINSTALL_TOOL_DIR: /tmp/_code/dotask/doinstall-bundle/tools
+          RELEASE_OUTPUT: /tmp/_code/dotask/release
         run: build.cmd create-dotask-installer --reuse-build --output "%RELEASE_OUTPUT%"
       - name: Package inspected build and exercise both native deliveries (Linux)
         if: runner.os != 'Windows'
         env:
-          DOINSTALL_TOOL_DIR: ${{ runner.temp }}/doinstall-bundle/tools
-          RELEASE_OUTPUT: ${{ runner.temp }}/dotask-release
+          DOINSTALL_TOOL_DIR: /tmp/_code/dotask/doinstall-bundle/tools
+          RELEASE_OUTPUT: /tmp/_code/dotask/release
         run: ./build.sh create-dotask-installer --reuse-build --output "$RELEASE_OUTPUT"
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: native-${{ matrix.platform }}
-          path: ${{ runner.temp }}/dotask-release/*
+          path: /tmp/_code/dotask/release/*
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -111,11 +128,11 @@ jobs:
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
           pattern: native-*
-          path: ${{ runner.temp }}/native
+          path: /tmp/_code/dotask/native
       - name: Validate both platforms and create combined checksums
         env:
-          SOURCE: ${{ runner.temp }}/native
-          OUTPUT: ${{ runner.temp }}/release
+          SOURCE: /tmp/_code/dotask/native
+          OUTPUT: /tmp/_code/dotask/release-ready
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           SOURCE_COMMIT: ${{ github.sha }}
@@ -130,7 +147,7 @@ jobs:
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: release-ready
-          path: ${{ runner.temp }}/release/*
+          path: /tmp/_code/dotask/release-ready/*
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
@@ -146,16 +163,16 @@ jobs:
       - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
         with:
           name: release-ready
-          path: ${{ runner.temp }}/release
+          path: /tmp/_code/dotask/release-ready
       - name: Verify final assets
-        working-directory: ${{ runner.temp }}/release
+        working-directory: /tmp/_code/dotask/release-ready
         run: sha256sum --check SHA256SUMS
       - name: Publish new release after uploading all assets to a draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           COMMIT: ${{ github.sha }}
-          ASSETS: ${{ runner.temp }}/release
+          ASSETS: /tmp/_code/dotask/release-ready
         run: |
           set -euo pipefail
           export TAG
@@ -195,6 +212,6 @@ jobs:
 
           # GitHub creates its required tag at the exact tested SHA. All assets
           # enter a draft before publication; failure leaves it for inspection.
-          printf 'Source commit: %s\n\nNative Windows Server 2022 x64 and Ubuntu 22.04 x64 verification, archive inspection, and temporary-root install/package/uninstall acceptance passed.\n\nUse the portable archive for CI or the setup executable for interactive installation. Check SHA256SUMS before running any downloaded file. Exact toolchains, the pinned doinstall dependency, and per-platform file hashes are in RELEASE-METADATA.json. Linux baseline: Ubuntu 22.04 x64 / glibc 2.35; other platforms are not release-tested.\n' "$COMMIT" > "$RUNNER_TEMP/release-notes.md"
-          gh release create "$TAG" "$ASSETS"/* --target "$COMMIT" --title "dotask $TAG" --draft --notes-file "$RUNNER_TEMP/release-notes.md"
+          printf 'Source commit: %s\n\nNative Windows Server 2022 x64 and Ubuntu 22.04 x64 verification, archive inspection, and temporary-root install/package/uninstall acceptance passed.\n\nUse the portable archive for CI or the setup executable for interactive installation. Check SHA256SUMS before running any downloaded file. Exact toolchains, the pinned doinstall dependency, and per-platform file hashes are in RELEASE-METADATA.json. Linux baseline: Ubuntu 22.04 x64 / glibc 2.35; other platforms are not release-tested.\n' "$COMMIT" > "$TMPDIR/release-notes.md"
+          gh release create "$TAG" "$ASSETS"/* --target "$COMMIT" --title "dotask $TAG" --draft --notes-file "$TMPDIR/release-notes.md"
           gh release edit "$TAG" --draft=false

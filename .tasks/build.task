@@ -1,4 +1,4 @@
-description: Format, lint, build and scan dotask, then prepare its complete task SDK layout.
+description: Format, lint, build and scan dotask, then deliver its complete application and SDK layout.
 options:
   - {name: stage-dir, default: '', completion: directory, description: Optional complete application staging directory.}
   - {name: configuration, alias: c, choices: [Debug, Release], default: Release}
@@ -10,3 +10,4 @@ steps:
     with:
       stage-dir: {parameter: stage-dir}
       configuration: {parameter: configuration}
+      deliver: true

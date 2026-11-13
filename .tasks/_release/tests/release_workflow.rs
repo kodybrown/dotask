@@ -49,8 +49,8 @@ fn main_pushes_publish_manual_runs_only_build_and_only_publisher_can_write() {
     })
     .unwrap();
   assert_eq!(steps[sdk]["with"]["global-json-file"], "global.json");
-  assert_eq!(steps[sdk]["env"]["DOTNET_INSTALL_DIR"], "${{ runner.temp }}/dotnet");
-  assert_eq!(steps[sdk + 1]["working-directory"], "${{ runner.temp }}");
+  assert_eq!(steps[sdk]["env"]["DOTNET_INSTALL_DIR"], "/tmp/_code/toolchains/dotnet");
+  assert_eq!(steps[sdk + 1]["working-directory"], "/tmp/_code");
   assert!(steps[sdk + 1]["run"].as_str().unwrap().contains("dotnet --version"));
   // A fast local test pass cannot authorize release packaging. Both native
   // platforms must continue to run every language/installer integration check.

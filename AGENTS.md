@@ -158,10 +158,15 @@ the platform acceptance recorded in `docs/VERIFICATION.md`.
   Maintain native CLI regression coverage and C# task support. See `docs/DESIGN.md`.
 - Cargo output is configured in `.cargo/config.toml`; build tasks, staging,
   packaging, and native tests query `cargo metadata` for its evaluated target
-  directory. Preserve the user's Cargo and rustfmt settings.
-- Repository builds import the optional user-level MSBuild output policy.
+  directory. The portable tracked fallback is `/tmp/_code/dotask/target`.
+  Launchers provide a mirrored per-checkout `CARGO_TARGET_DIR` unless the caller
+  explicitly supplies one. Preserve the user's Cargo and rustfmt settings.
+- Repository builds import the optional user-level MSBuild output policy. Public
+  `build` delivers finished binaries and SDKs to `artifacts/releases/<os>-<arch>`;
+  installer creation adds its explicit release inventory there. Compiler output,
+  caches, staging and test fixtures remain under `/tmp/_code`.
 - Keep development scratch and test inputs beneath the cleanup-excluded
-  `%TEMP%/_rust` or `%TEMP%/_dotnet` directories (C:/tmp is a junction to
+  `/tmp/_code` root (C:/tmp is a junction to
   `%TEMP%` on this machine). The launchers set a protected process-local temp
   root inherited by child tools. For direct Cargo/.NET test invocations, set
   TEMP/TMP (Windows) or TMPDIR (Unix) to a protected root first. Do not change

@@ -11,7 +11,7 @@ fn main() {
 }
 fn task(project: &BuildContext) -> Result<()> {
   let sdk = project.path("src/dotask-go");
-  let cache = std::env::temp_dir().join("_go/dotask/sdk-tests");
+  let cache = std::env::temp_dir().join("dotask/go/sdk-tests");
   std::fs::create_dir_all(&cache)?;
   // Shared task packages have no consumer module. Test physical source/SDK
   // snapshots with a local-only manifest outside the source checkout.
@@ -52,6 +52,7 @@ fn task(project: &BuildContext) -> Result<()> {
       .env("GOPROXY", "off")
       .env("GOSUMDB", "off")
       .env("GOCACHE", &cache);
+    command.env("GOTMPDIR", &cache);
     project.execute(&mut command)?;
   }
   let mut format = project.command("gofmt");

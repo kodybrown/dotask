@@ -33,6 +33,7 @@ pub(crate) fn run(command: &mut Command) -> Result<i32> {
 
 pub(crate) fn run_timeout(command: &mut Command, timeout: Option<Duration>) -> Result<i32> {
   check_cancelled()?;
+  crate::temporary::environment(command)?;
   let mut process =
     Process::spawn(command, timeout.is_some()).with_context(|| format!("Cannot start {:?}", command.get_program()))?;
   let started = Instant::now();

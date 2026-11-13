@@ -171,7 +171,7 @@ pub(crate) fn execute(
   command.args(arguments.into_iter().map(Option::unwrap)).current_dir(cwd);
   command.envs(environment);
   let captured = if step.capture_output {
-    let file = tempfile::NamedTempFile::new()?;
+    let file = tempfile::NamedTempFile::new_in(crate::temporary::root()?)?;
     command.stdout(file.reopen()?);
     Some(file)
   } else {

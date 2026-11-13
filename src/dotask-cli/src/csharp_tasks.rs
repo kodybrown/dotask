@@ -94,8 +94,8 @@ impl Host {
         .unwrap_or_default()
         .as_bytes(),
     );
-    let cache = std::env::temp_dir()
-      .join("_dotnet/dotask")
+    let cache = crate::temporary::root()?
+      .join("dotask/dotnet")
       .join(&user[..24])
       .join(&hash(source.to_string_lossy().as_bytes())[..24]);
     fs::create_dir_all(&cache)?;

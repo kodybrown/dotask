@@ -231,7 +231,7 @@ Generated MSBuild wrappers isolate the entry-point task from the consumer's
 implicit `Directory.Build.props` and `Directory.Build.targets`, attach the helper
 assembly, and write outputs to a per-user external cache. Explicitly referenced
 projects retain their own normal build properties and targets. The runtime cache
-is under the system temporary directory's `_dotnet/dotask` tree; it is disposable.
+is under the protected `/tmp/_code/dotask/dotnet` tree; it is disposable.
 
 Compilation is locked per target and requested when executing that target.
 Compiler failures are reported before its entry point can run. A broken target

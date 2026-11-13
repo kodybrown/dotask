@@ -496,7 +496,9 @@ task; `_/dotnet/pack` remains a NuGet task for consumers.
 
 `build-sdks` publishes the maintained C# helper using evaluated MSBuild
 `PublishDir`, then copies the Rust SDK selections from `.tasks/sdks.yaml`.
-Build and staging output stay external. By default, the installer task delivers
+Compiler output, caches and staging stay under `/tmp/_code`. Public `build`
+copies the finished native executables, license and complete SDK layout to
+`artifacts/releases/<os>-<arch>/`. By default, the installer task delivers
 the finished files to `artifacts/releases/<os>-<arch>/` in the checkout, for
 example `artifacts/releases/windows-x64/`. On Windows and Linux, this includes
 the installer, portable archive, release metadata and `SHA256SUMS`. On those

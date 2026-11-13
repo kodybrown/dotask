@@ -299,8 +299,19 @@ pub(crate) fn execute(action: &Value, directory: &Directory, parameters: &Value,
       .into_string()
       .map_err(|_| anyhow::anyhow!("Text action requires UTF-8 values."))
   };
-  let path =
-    |v: &Value| process_steps::resolve_path(process_steps::resolve(v, directory, parameters, settings)?, directory);
+  let path = |v: &Value| -> Result<PathBuf> {
+    let path = process_steps::resolve_path(process_steps::resolve(v, directory, parameters, settings)?, directory)?;
+    // The caller declares the project root. Resolve aliases at that boundary
+    // (C:/tmp and macOS /var are common), then keep checking every descendant.
+    // Canonicalizing the entire file would hide links introduced inside it.
+    let scratch = crate::temporary::root()?;
+    for root in [&directory.root_directory, &scratch] {
+      if let Ok(relative) = path.strip_prefix(root) {
+        return Ok(fs::canonicalize(root)?.join(relative));
+      }
+    }
+    Ok(path)
+  };
   let destination = path(&action["path"])?;
   ensure!(destination.to_str().is_some(), "File action result paths require UTF-8.");
   safe_path(&destination)?;
@@ -382,6 +393,56 @@ pub(crate) fn execute(action: &Value, directory: &Directory, parameters: &Value,
 #[cfg(test)]
 mod tests {
   use super::*;
+  #[test]
+  fn generated_output_can_be_copied_through_the_protected_root_alias() {
+    let project = physical_temporary();
+    let output = crate::temporary::directory("dotask-file-source-").unwrap();
+    fs::write(output.path().join("binary"), b"finished").unwrap();
+    let directory = Directory {
+      root_directory: project.path().into(),
+      task_directory: project.path().join(".tasks"),
+      invocation_directory: project.path().into(),
+    };
+    let action = json!({"operation":"copy", "path":"delivered", "source":output.path().join("binary")});
+    execute(&action, &directory, &json!({}), &json!({})).unwrap();
+    assert_eq!(fs::read(project.path().join("delivered")).unwrap(), b"finished");
+  }
+  #[test]
+  fn declared_root_alias_is_resolved_but_descendant_links_are_refused() {
+    let temporary = physical_temporary();
+    let real = temporary.path().join("real");
+    let outside = temporary.path().join("outside");
+    fs::create_dir(&real).unwrap();
+    fs::create_dir(&outside).unwrap();
+    let link = |source: &Path, destination: &Path| {
+      #[cfg(windows)]
+      assert!(std::process::Command::new("cmd.exe")
+        .args(["/d", "/c", "mklink", "/J"])
+        .arg(destination)
+        .arg(source)
+        .output()
+        .unwrap()
+        .status
+        .success());
+      #[cfg(unix)]
+      std::os::unix::fs::symlink(source, destination).unwrap();
+    };
+    let alias = temporary.path().join("alias");
+    link(&real, &alias);
+    let directory = Directory {
+      root_directory: alias.clone(),
+      task_directory: alias.join(".tasks"),
+      invocation_directory: alias,
+    };
+    let action = json!({"operation":"write", "path":"ordinary.txt", "content":"ok"});
+    execute(&action, &directory, &json!({}), &json!({})).unwrap();
+    assert_eq!(fs::read_to_string(real.join("ordinary.txt")).unwrap(), "ok");
+    link(&outside, &real.join("nested"));
+    let action = json!({"operation":"write", "path":"nested/escape.txt", "content":"bad"});
+    assert!(execute(&action, &directory, &json!({}), &json!({})).is_err());
+    assert!(!outside.join("escape.txt").exists());
+  }
+
   fn physical_temporary() -> tempfile::TempDir {
     // macOS exposes TMPDIR through /var -> /private/var. Resolve only this
     // system parent; links created inside the fixture must still be refused.

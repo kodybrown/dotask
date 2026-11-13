@@ -391,7 +391,7 @@ fn complete(line: &str, invocation: &Path, shell: &str) -> Result<Vec<Candidate>
     ));
     return Ok(filter(candidates, &current));
   }
-  let session = tempfile::tempdir()?;
+  let session = crate::temporary::directory("dotask-completion-")?;
   let mut catalog = directory
     .as_ref()
     .and_then(|d| crate::catalog::load(&d.task_directory, session.path()).ok())

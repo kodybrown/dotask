@@ -78,7 +78,7 @@ pub(crate) fn compile(target: &Target, root: &Path, snapshot: &Path) -> Result<P
     "{:x}",
     Sha256::digest(std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default())
   );
-  let cache = std::env::temp_dir().join("_rust/dotask/tasks").join(&user[..16]);
+  let cache = crate::temporary::root()?.join("dotask/rust/tasks").join(&user[..16]);
   let build = cache.join(&key);
   fs::create_dir_all(&build)?;
   #[cfg(unix)]

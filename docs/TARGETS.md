@@ -179,7 +179,7 @@ modules/dependencies and Cgo are not supported. Consumer module/workspace files
 cannot be supplied as support files.
 
 Compilation uses private content-addressed task/SDK snapshots and generated
-modules under the external temporary `_go/dotask/tasks/<user>` cache. Consumer
+modules under the external temporary `_code/dotask/go/tasks/<user>` cache. Consumer
 `go.mod`, `go.sum`, `go.work`, environment defaults, external cache helpers, and build flags do not
 participate and are never rewritten. Cgo is disabled, host OS/architecture are
 selected explicitly, and builds use readonly modules, trimpath and no VCS stamps.

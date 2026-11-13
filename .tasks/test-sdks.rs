@@ -29,7 +29,13 @@ fn task(project: &BuildContext) -> Result<()> {
   }
   // Keep timings and diagnostics outside source. The TRX report distinguishes
   // compilation/restore overhead from individual consumer and timeout fixtures.
-  let reports = std::env::temp_dir().join("_dotnet/dotask-test-results").join(format!(
+  // DoInstall deliberately rejects junctions in installation/extraction paths.
+  // Resolve the protected alias once for these native consumer fixtures and
+  // their children; these are the same protected files, not another temp root.
+  let temporary = std::fs::canonicalize(std::env::temp_dir())?;
+  let temporary = temporary.to_string_lossy();
+  let temporary = temporary.strip_prefix(r"\\?\").unwrap_or(&temporary);
+  let reports = std::path::Path::new(temporary).join("dotask/dotnet/test-results").join(format!(
     "sdks-{}-{}",
     std::process::id(),
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_nanos()
@@ -41,6 +47,10 @@ fn task(project: &BuildContext) -> Result<()> {
     project
       .command("dotnet")
       .env("DOINSTALL_TOOL_DIR", tools)
+      .env("TEMP", temporary)
+      .env("TMP", temporary)
+      .env("TMPDIR", temporary)
+      .env("DOTASK_DEV_TEMP_ROOT", temporary)
       .arg("test")
       .arg(project.setting_path("solution")?)
       .args([

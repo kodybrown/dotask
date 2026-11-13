@@ -145,7 +145,7 @@ fn run_inner(arguments: Vec<OsString>) -> Result<i32> {
     return crate::wizard::run(&command);
   }
   let directory = Directory::locate(std::env::current_dir()?, command.use_directory.as_deref())?;
-  let session = tempfile::Builder::new().prefix("dotask-session-").tempdir()?;
+  let session = crate::temporary::directory("dotask-session-")?;
   let mut executor = Executor {
     directory,
     configuration: Value::Null,

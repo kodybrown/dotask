@@ -231,8 +231,8 @@ same native payload as current-user installation, without changing the normal
 installation. On Windows:
 
 ```powershell
-.\build.cmd install --installer-args '["--non-interactive","--set","add-to-path=false","--install-dir","C:/tmp/dotask-local-preview/app","--bin-dir","C:/tmp/dotask-local-preview/bin"]'
-& 'C:/tmp/dotask-local-preview/bin/dotask.exe' --version
+.\build.cmd install --installer-args '["--non-interactive","--set","add-to-path=false","--install-dir","C:/tmp/_code/dotask-local-preview/app","--bin-dir","C:/tmp/_code/dotask-local-preview/bin"]'
+& 'C:/tmp/_code/dotask-local-preview/bin/dotask.exe' --version
 ```
 
 On Unix, use `./build.sh install` and absolute temporary install/bin paths in the
@@ -511,18 +511,18 @@ Build and try the Rust CLI on Windows:
 
 ```powershell
 .\build.cmd build
-& 'C:\tmp\_rust\dotask\target\release\dotask.exe' --help
-& 'C:\tmp\_rust\dotask\target\release\dotask.exe' --version
-& 'C:\tmp\_rust\dotask\target\release\dotask.exe' --use-dir .\examples\basic\.tasks hello --name Rust
+& '.\artifacts\releases\windows-x64\dotask.exe' --help
+& '.\artifacts\releases\windows-x64\dotask.exe' --version
+& '.\artifacts\releases\windows-x64\dotask.exe' --use-dir .\examples\basic\.tasks hello --name Rust
 ```
 
-On Linux/macOS:
+On Linux x64:
 
 ```sh
 ./build.sh build
-/tmp/_rust/dotask/target/release/dotask --help
-/tmp/_rust/dotask/target/release/dotask --version
-/tmp/_rust/dotask/target/release/dotask --use-dir ./examples/basic/.tasks hello --name Rust
+./artifacts/releases/linux-x64/dotask --help
+./artifacts/releases/linux-x64/dotask --version
+./artifacts/releases/linux-x64/dotask --use-dir ./examples/basic/.tasks hello --name Rust
 ```
 
 The preview runs `.cs`, `.rs`, and `.go` tasks and `.task` groups, including parameters,
@@ -547,12 +547,14 @@ language selection remain pending. These build commands do not install or replac
 
 Use `test` through the launcher for its tests, rustfmt, and clippy.
 The complete repository gate requires those checks too. `.cargo/config.toml`
-sets the target directory to `/tmp/_rust/dotask/target` (on Windows, under the
+sets the target directory to `/tmp/_code/dotask/target` (on Windows, under the
 current drive's `tmp` directory). Build tasks, support staging, packaging, and
 native tests query `cargo metadata` for the evaluated directory and honor an
-explicit `CARGO_TARGET_DIR` override. The commands above use the checked-in
-default. Direct Cargo invocations use the same configuration; on Windows set
-`RUSTFLAGS=-C target-feature=+crt-static` to match the task's static CRT build.
+explicit `CARGO_TARGET_DIR` override. Launchers mirror the checkout path under
+`/tmp/_code` for isolated Cargo output, preserve explicit overrides, and deliver
+the finished runnable app/SDKs to `artifacts/releases/<os>-<arch>/`. Direct Cargo
+uses the portable fallback; on Windows set `RUSTFLAGS=-C target-feature=+crt-static`
+to match the task's static CRT build.
 
 ## License
 

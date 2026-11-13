@@ -1,7 +1,10 @@
 //! Precompiled installer orchestration, invoked through the dotask task context.
 #[path = "_support/BuildInfo.rs"]
 mod build_info;
-use dotask_sdk::{json, serde_json, serde_saphyr, tempfile, BuildContext, Context, Result, Value};
+#[allow(dead_code)]
+#[path = "../temporary.rs"]
+mod temporary;
+use dotask_sdk::{json, serde_json, serde_saphyr, BuildContext, Context, Result, Value};
 use std::{
   collections::BTreeMap,
   fs,
@@ -115,7 +118,7 @@ fn task(project: &BuildContext) -> Result<()> {
   }
   fs::create_dir_all(&output)?;
   // Persistent locks stay outside deliverables and avoid unlink/reopen races.
-  let locks = fs::canonicalize(std::env::temp_dir())?.join("doinstall-build-locks");
+  let locks = fs::canonicalize(temporary::root()?)?.join("doinstall-build-locks");
   fs::create_dir_all(&locks)?;
   use dotask_sdk::sha2::{Digest, Sha256};
   let lock_path = locks.join(format!(
@@ -134,7 +137,7 @@ fn task(project: &BuildContext) -> Result<()> {
   if directory.exists() {
     dotask_sdk::bail!("Installer version already exists: {}", directory.display());
   }
-  let temporary = tempfile::Builder::new().prefix("doinstall-").tempdir()?;
+  let temporary = temporary::directory("doinstall-")?;
   let staging = fs::canonicalize(temporary.path())?;
   let payload = staging.join("payload");
   fs::create_dir(&payload)?;

@@ -42,6 +42,9 @@ pass scalar result, parameter, setting, and environment references through
 Paths are absolute or relative to the selected project's root. Exact references
 are accepted for path, source, content, replacement, and expected hash. File
 actions reject linked paths, Windows reparse points, and files larger than 16 MiB.
+Declared project-root and protected `/tmp/_code` aliases are resolved once before
+checking descendants. A junction such as `C:/tmp` is usable without allowing a
+linked file or directory inside the project or scratch tree to bypass those checks.
 
 | Operation | Additional keys | Result fields |
 | --- | --- | --- |

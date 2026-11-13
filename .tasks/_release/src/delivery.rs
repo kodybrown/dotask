@@ -303,7 +303,7 @@ fn accept(
   for (name, bytes, _) in &entries {
     scan(bytes, name, markers)?;
   }
-  let temporary = tempfile::tempdir()?;
+  let temporary = crate::temporary::directory("dotask-release-")?;
   let work = fs::canonicalize(temporary.path())?;
   let portable = work.join("portable distribution");
   extract(entries, &portable)?;
@@ -398,7 +398,7 @@ pub fn build(output: &Path, source: &Path, tools: &Path, from_source: bool, resu
     }
   }
   let dependency = tools_identity(tools, from_source)?;
-  let temporary = tempfile::tempdir()?;
+  let temporary = crate::temporary::directory("dotask-release-")?;
   let work = fs::canonicalize(temporary.path())?;
   let stage = work.join("payload");
   let names = [

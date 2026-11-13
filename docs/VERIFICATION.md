@@ -22,13 +22,45 @@ Complete verification prints named phase starts and elapsed times. Some tests
 deliberately trigger errors such as ambiguous target names; the final test
 summary and exit status determine success, rather than isolated error text.
 
-Development scratch belongs below the cleanup-excluded `_rust` or `_dotnet`
-temp directories. The launchers supply a protected process-local temp root to
-all children; nested launchers reuse it. C# fixtures/native snapshots and TRX
-reports also use protected roots when tests are run directly. Before direct
-Cargo/.NET tests, set TEMP/TMP (Windows) or TMPDIR (Unix) to a protected base.
-Keep supplied prebuilt tools there too. This changes no persistent environment
-setting and leaves evaluated MSBuild/Cargo product output paths unchanged.
+Development scratch belongs below the cleanup-excluded `/tmp/_code` root.
+The launchers supply that process-local temp root to all children; nested
+launchers reuse it. Cargo output mirrors the checkout path under this root;
+`.NET` output follows the user-level MSBuild policy. C# fixtures, native snapshots,
+TRX reports, task compiler caches and staging also remain protected. Before
+direct Cargo/.NET tests, set TEMP/TMP (Windows) or TMPDIR (Unix) to that root.
+Keep supplied prebuilt tools there too. No persistent environment setting changes.
+Finished application and package inventories are delivered to
+`artifacts/releases/<os>-<arch>/`; caches and intermediates stay external.
+Native installer fixtures use the physical spelling behind the protected root
+because DoInstall refuses junctions in installation/extraction paths.
+
+## Protected generated output and delivery (2026-11-13)
+
+Windows x64 passed `build.cmd test` (72 fast cases plus docs/catalog) and the
+native build/tests from `build.cmd test-all --doinstall-tools PATH` (111 cases,
+including compiler integration). After correcting staging/fixture-path issues,
+standalone `build.cmd verify --doinstall-tools PATH` completed the remaining gate:
+Rust SDK/release checks, both prebuilt-tool Go installer acceptances, all 395
+C# tests with no failures/skips, task formatting, docs, catalog and whitespace.
+The C# phase took 246.7 seconds including build/restore. This was a resumed
+complete gate, not one uninterrupted successful `test-all` invocation.
+
+`build.cmd stage-build --deliver` copied the inspected native command/helper,
+license and all three SDK inventories into `artifacts/releases/windows-x64/`.
+Delivered hashes matched the inspected staging inventory, and the delivered CLI
+executed the basic example. Repeating delivery preserved every existing package
+and checksum file. A real Windows junction in an SDK destination was refused
+without writing into its target. Native file-action regressions also covered
+root aliases and refusal of links beneath the declared root.
+
+`build.cmd create-dotask-installer --reuse-build --doinstall-tools PATH` passed
+portable extraction/consumer execution, self-extracting installer creation,
+temporary install/run/uninstall, private-content inspection and persistent-PATH
+checks. Delivered SHA256SUMS verified. Cargo target/build directories and evaluated
+MSBuild bin/obj/publish paths remain beneath `/tmp/_code`. Actionlint 1.7.11 and
+Bash syntax checks passed. Git Bash needed execution outside the local sandbox
+because its signal pipe was denied there. Native Linux/macOS execution was not
+run locally; their existing CI gates remain the platform evidence requirement.
 
 ## Fast/full split timing (2026-10-29)
 

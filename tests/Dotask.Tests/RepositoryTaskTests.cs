@@ -184,7 +184,7 @@ public sealed class RepositoryTaskTests
       """);
     // Real Cargo selection catches accidental execution of the slow integration
     // targets, rather than merely comparing a hard-coded command string.
-    var output = Path.Combine(Path.GetTempPath(), "_rust", "dotask-fast-tests", Guid.NewGuid().ToString("N"));
+    var output = Path.Combine(Path.GetTempPath(), "dotask-rust", "dotask-fast-tests", Guid.NewGuid().ToString("N"));
     project.Write(".cargo/config.toml", "[build]\ntarget-dir = " + JsonSerializer.Serialize(output.Replace('\\', '/')));
     Directory.CreateDirectory(Path.Combine(output, "release"));
     var release = Path.Combine(output, "release", "inspected-marker");

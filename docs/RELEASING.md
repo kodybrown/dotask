@@ -66,11 +66,11 @@ selects a fresh external directory as in CI.
 ```powershell
 cd C:\Users\kodyb\Projects\dotask
 # All generated paths must be fresh and outside the checkout.
-$bundle = Join-Path $env:TEMP ('dotask-tools-' + [guid]::NewGuid().ToString('N'))
+$bundle = Join-Path '/tmp/_code' ('dotask-tools-' + [guid]::NewGuid().ToString('N'))
 cargo run --locked -p dotask-release -- prepare --output $bundle
 $env:DOINSTALL_TOOL_DIR = Join-Path $bundle tools
 .\build.cmd test-all
-$output = Join-Path $env:TEMP ('dotask-release-' + [guid]::NewGuid().ToString('N'))
+$output = Join-Path '/tmp/_code' ('dotask-release-' + [guid]::NewGuid().ToString('N'))
 .\build.cmd create-dotask-installer --reuse-build --output $output
 ```
 

@@ -37,6 +37,7 @@ fn command(cache: &Path) -> Command {
     .env("GOFIPS140", "off")
     .env("GOTELEMETRY", "off")
     .env("GOCACHE", cache.join("objects"))
+    .env("GOTMPDIR", cache)
     .env("GOMODCACHE", cache.join("modules"))
     .env(
       "GOOS",
@@ -75,7 +76,7 @@ pub(crate) fn compile(target: &Target, root: &Path, project: &Path, snapshot: &P
     "{:x}",
     Sha256::digest(std::env::var("USERNAME").or_else(|_| std::env::var("USER")).unwrap_or_default())
   );
-  let cache = std::env::temp_dir().join("_go/dotask/tasks").join(&user[..16]);
+  let cache = crate::temporary::root()?.join("dotask/go/tasks").join(&user[..16]);
   // A consumer can override TEMP/TMPDIR. Refuse source-local caches rather than
   // silently generating manifests or build output in the consumer checkout.
   let project = fs::canonicalize(project)?;

@@ -115,6 +115,20 @@ or a `$(Version)` expression. Optional properties are not added; declare
 `AssemblyVersion` explicitly for stable binding and `FileVersion` explicitly for
 an independent calendar file version.
 
+Use DoTask instead of Make. Prefer built-in `.task` actions and shared tasks over
+Bash, PowerShell or Python helpers and project-specific code tasks. If a missing
+capability could serve other projects, describe the gap and suggest a native
+DoTask improvement before writing a custom helper. Do not invent unsupported
+syntax or silently implement the same workaround in each consumer.
+
+Dotask's generated outputs and runtime compiler caches use `/tmp/_code`.
+Launchers derive a per-checkout Cargo target and propagate a protected temporary
+root to child tools without changing persistent environment settings. Public
+`build` copies the finished executable/helper, license and SDK inventory to
+`artifacts/releases/<os>-<arch>/`; compiler output and staging stay external.
+Installer creation adds the release inventory there unless an explicit fresh
+external `--output` is requested. Never deploy to an active installation by copy.
+
 For basic external commands, prefer declarative `.task` process steps rather than
 requiring an unrelated language toolchain. Use `exec: {executable: ..., arguments:
 [...] , cwd: ...}` with literal argument-list entries or exact parameter/setting

@@ -5,9 +5,12 @@ set -euo pipefail
 cd -- "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 # Child tools and nested launchers share a protected scratch base. This changes
 # only this process tree, leaving the user's persistent temp settings untouched.
-export DOTASK_DEV_TEMP_ROOT="${DOTASK_DEV_TEMP_ROOT:-${TMPDIR:-/tmp}/_rust}"
+export DOTASK_DEV_TEMP_ROOT="${DOTASK_DEV_TEMP_ROOT:-/tmp/_code}"
 mkdir -p -- "$DOTASK_DEV_TEMP_ROOT"
 export TMPDIR="$DOTASK_DEV_TEMP_ROOT"
+export GOCACHE="${GOCACHE:-/tmp/_code/dotask/go/objects}"
+export GOTMPDIR="${GOTMPDIR:-$DOTASK_DEV_TEMP_ROOT}"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/_code/${PWD#/}/target}"
 
 dotask_bootstrap_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotask-bootstrap.XXXXXXXX")"
 trap 'rm -rf -- "$dotask_bootstrap_dir"' EXIT

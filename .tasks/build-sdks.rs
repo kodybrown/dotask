@@ -89,6 +89,25 @@ fn copy(source: &Path, destination: &Path, name: &str) -> Result<()> {
     dotask_sdk::bail!("SDK files must be portable relative paths: {name}");
   }
   let target = destination.join(relative);
+  // A final application can be delivered inside the checkout. Refuse links in
+  // that owned destination instead of following them into an active install.
+  let mut current = destination.to_path_buf();
+  for part in std::iter::once(None).chain(relative.components().map(Some)) {
+    if let Some(part) = part {
+      current.push(part);
+    }
+    if let Ok(metadata) = fs::symlink_metadata(&current) {
+      let linked = metadata.file_type().is_symlink();
+      #[cfg(windows)]
+      let linked = linked || {
+        use std::os::windows::fs::MetadataExt;
+        metadata.file_attributes() & 0x400 != 0
+      };
+      if linked {
+        dotask_sdk::bail!("SDK delivery cannot follow a link: {}", current.display());
+      }
+    }
+  }
   fs::create_dir_all(target.parent().unwrap())?;
   fs::copy(source.join(relative), target)?;
   Ok(())

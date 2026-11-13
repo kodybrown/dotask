@@ -55,7 +55,7 @@ pub fn deliver(project: &BuildContext, staged: &Path, installer: &Path, files: &
   Ok(directory.join(installer.file_name().context("Installer has no name")?))
 }
 
-fn check_path(path: &Path, directory: bool) -> Result<bool> {
+pub fn check_path(path: &Path, directory: bool) -> Result<bool> {
   let metadata = match fs::symlink_metadata(path) {
     Ok(metadata) => metadata,
     Err(error) if error.kind() == ErrorKind::NotFound => return Ok(false),

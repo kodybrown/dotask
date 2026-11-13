@@ -136,7 +136,7 @@ fn destination(directory: &Directory, name: &str) -> Result<PathBuf> {
     bail!("Invalid or reserved target name '{name}'.");
   }
   let path = files::resolve(&directory.task_directory, &format!("{name}.task"))?;
-  let session = tempfile::tempdir()?;
+  let session = crate::temporary::directory("dotask-wizard-")?;
   if path.exists()
     || catalog::load(&directory.task_directory, session.path())?
       .targets
@@ -148,7 +148,7 @@ fn destination(directory: &Directory, name: &str) -> Result<PathBuf> {
   Ok(path)
 }
 fn interact(input: &mut Input, directory: &Directory) -> Result<()> {
-  let session = tempfile::tempdir()?;
+  let session = crate::temporary::directory("dotask-wizard-")?;
   let catalog = catalog::load(&directory.task_directory, session.path())?;
   let config = configuration::load(directory)?;
   println!("Create a YAML task group. Enter :cancel or press Ctrl+C to cancel. Nothing is written until save.");
