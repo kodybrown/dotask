@@ -1,0 +1,11 @@
+description: Check Node.js and pnpm availability and report their versions.
+remarks: Does not install packages, modify the project, or start a development server.
+requires: [{kind: tool, value: node}, {kind: tool, value: pnpm}]
+examples: [dotask pnpm/check]
+steps:
+  - exec:
+      executable: {tool: node}
+      arguments: [--version]
+  - exec:
+      executable: {tool: pnpm}
+      arguments: [--version]

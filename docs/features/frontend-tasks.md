@@ -1,11 +1,16 @@
-# npm and Angular tasks
+# npm, pnpm and Angular tasks
 
-Install these shared tasks with `dotask --save npm/check npm/install angular/check`
-and `dotask --add npm/check npm/install angular/check`. Commit their managed copies
-and `.dotasks-lock.yaml`; extend canonical sources and sync consumers rather than
-editing installed copies. These tasks use native YAML actions and need a dotask
-CLI supporting `{tool: ...}` executable references. No JavaScript, PowerShell, or
-shell support files are required.
+Install these shared tasks with the selections you need:
+
+```text
+dotask --save npm/check npm/install pnpm/check pnpm/install pnpm/run angular/check
+dotask --add npm/check npm/install pnpm/check pnpm/install pnpm/run angular/check
+```
+
+Commit their managed copies and `.dotasks-lock.yaml`; extend canonical sources
+and sync consumers rather than editing installed copies. These tasks use native
+YAML actions and need a dotask CLI supporting `{tool: ...}` executable references.
+No JavaScript, PowerShell, or shell support files are required.
 
 Configure an Angular workspace independently of the .NET solution:
 
@@ -37,6 +42,18 @@ not Node.js/npm, global tools, a global Angular CLI, or application services.
 Use a project-owned `install-dependencies.task` to compose it with local .NET tool
 restore and `_/dotnet/restore` for the configured solution. The SDK already provides
 `dotnet format`; restore only additional tools declared in the project's manifest.
+
+`dotask pnpm/check` reports Node.js and pnpm versions without changing the project.
+`dotask pnpm/install --directory web` runs `pnpm install --frozen-lockfile`, so it
+uses the committed lockfile and fails instead of rewriting it. The command
+`dotask pnpm/run --directory web --script generate` passes the exact script name
+as one argument to `pnpm run`; the project's `package.json` owns
+framework-specific lifecycle steps.
+
+Vue itself does not define one build, check, or development-server command: Nuxt,
+Vite and Vue CLI projects expose different scripts and lifecycle behavior. Keep
+those script names in each project and compose them through `_/pnpm/run` instead
+of presenting package-manager assumptions as a generic `_/vue/*` contract.
 
 Use `.task` actions first. Review general missing declarative capabilities before
 introducing support scripts; task-relative helper support is unnecessary for these

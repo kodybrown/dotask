@@ -3,6 +3,9 @@ use std::{fs, path::Path, process::Command};
 
 const NPM_CHECK: &str = include_str!("../../../shared-tasks/npm/check.task");
 const NPM_INSTALL: &str = include_str!("../../../shared-tasks/npm/install.task");
+const PNPM_CHECK: &str = include_str!("../../../shared-tasks/pnpm/check.task");
+const PNPM_INSTALL: &str = include_str!("../../../shared-tasks/pnpm/install.task");
+const PNPM_RUN: &str = include_str!("../../../shared-tasks/pnpm/run.task");
 const ANGULAR_CHECK: &str = include_str!("../../../shared-tasks/angular/check.task");
 
 struct Fixture {
@@ -16,6 +19,9 @@ impl Fixture {
     for (name, text) in [
       ("npm/check.task", NPM_CHECK),
       ("npm/install.task", NPM_INSTALL),
+      ("pnpm/check.task", PNPM_CHECK),
+      ("pnpm/install.task", PNPM_INSTALL),
+      ("pnpm/run.task", PNPM_RUN),
       ("angular/check.task", ANGULAR_CHECK),
     ] {
       let path = root.path().join(&tasks).join("_").join(name);
@@ -37,6 +43,7 @@ impl Fixture {
     let fixture = Self { root, tasks };
     fixture.probe("node");
     fixture.probe("npm");
+    fixture.probe("pnpm");
     fixture
   }
   fn probe(&self, name: &str) {
@@ -142,6 +149,68 @@ fn npm_install_runs_only_install_in_the_selected_directory_and_preserves_failure
     assert_eq!(
       fixture.calls().trim(),
       format!("npm:{}:install", fixture.root.path().join("website with spaces").display())
+    );
+  }
+}
+
+#[test]
+fn pnpm_checks_and_installs_the_frozen_lockfile_with_native_launchers() {
+  let fixture = Fixture::new(false);
+  let output = fixture.command(&["_/pnpm/check.task"]).output().unwrap();
+  assert!(output.status.success(), "{output:?}");
+  let calls = fixture.calls();
+  assert_eq!(calls.lines().count(), 2, "{calls}");
+  assert!(
+    calls.contains(&format!("node:{}:--version", fixture.root.path().display())),
+    "{calls}"
+  );
+  assert!(
+    calls.contains(&format!("pnpm:{}:--version", fixture.root.path().display())),
+    "{calls}"
+  );
+
+  fs::remove_file(fixture.root.path().join("calls.txt")).unwrap();
+  let output = fixture
+    .command(&["_/pnpm/install.task", "--directory", "website with spaces"])
+    .output()
+    .unwrap();
+  assert!(output.status.success(), "{output:?}");
+  assert_eq!(
+    fixture.calls().trim(),
+    format!(
+      "pnpm:{}:install --frozen-lockfile",
+      fixture.root.path().join("website with spaces").display()
+    )
+  );
+}
+
+#[test]
+fn pnpm_run_preserves_the_script_name_working_directory_and_failure() {
+  for failure in ["0", "29"] {
+    let fixture = Fixture::new(true);
+    let output = fixture
+      .command(&[
+        "_/pnpm/run.task",
+        "--script",
+        "generate website",
+        "--directory",
+        "website with spaces",
+      ])
+      .env("FRONTEND_FAIL", failure)
+      .output()
+      .unwrap();
+    assert_eq!(output.status.code(), Some(failure.parse().unwrap()), "{output:?}");
+    let script = if cfg!(windows) {
+      "\"generate website\""
+    } else {
+      "generate website"
+    };
+    assert_eq!(
+      fixture.calls().trim(),
+      format!(
+        "pnpm:{}:run {script}",
+        fixture.root.path().join("website with spaces").display(),
+      )
     );
   }
 }

@@ -1,0 +1,11 @@
+description: Install the configured pnpm project's locked dependencies.
+options:
+  - {name: directory, type: path, default: '.', completion: directory, description: Project directory containing package.json and pnpm-lock.yaml.}
+remarks: Runs pnpm install --frozen-lockfile; it executes package lifecycle scripts but never updates the lockfile. Does not install Node.js or pnpm.
+requires: [{kind: tool, value: pnpm}]
+examples: [dotask pnpm/install, 'dotask pnpm/install --directory web']
+steps:
+  - exec:
+      executable: {tool: pnpm}
+      arguments: [install, --frozen-lockfile]
+      cwd: {parameter: directory}

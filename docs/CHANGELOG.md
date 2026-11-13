@@ -1624,3 +1624,14 @@ acceptance, installation, and publication.
 - Keep dotask's project facts, task-engine contracts, verification tiers,
   distribution inventory and checkout-aware Cargo/output behavior local.
 - Verification: documentation, catalog and whitespace checks passed.
+
+### 2026-11-13 Add shared pnpm process tasks
+
+- Add declarative `pnpm/check`, `pnpm/install` and `pnpm/run` tasks with portable
+  Windows shim resolution, frozen-lockfile installation and literal script names.
+- Keep Nuxt, Vite and Vue CLI lifecycle behavior in consumer package scripts
+  instead of inventing a generic Vue command contract.
+- Document the frontend task family and cover working directories, argument
+  boundaries, native launchers and failure propagation in native CLI tests.
+- Verification: Windows `build.cmd test` and all nine focused frontend integration
+  tests passed; formatting, documentation, catalog and whitespace checks passed.

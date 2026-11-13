@@ -389,6 +389,45 @@
       "requires": []
     },
     {
+      "id": "pnpm/check",
+      "entryPoint": "pnpm/check.task",
+      "description": "Check Node.js and pnpm availability and report their versions.",
+      "runtime": "yaml",
+      "files": [
+        {
+          "path": "pnpm/check.task",
+          "sha256": "b89f774a47538aece3409559afbdd506bbd7b17d9a63672afbbe1fa266820bdd"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "id": "pnpm/install",
+      "entryPoint": "pnpm/install.task",
+      "description": "Install the configured pnpm project's locked dependencies.",
+      "runtime": "yaml",
+      "files": [
+        {
+          "path": "pnpm/install.task",
+          "sha256": "d89d8a336430b53a7732c4bf74bbcfad8f8bebc6f524e6e9e7ff0f805ee6b161"
+        }
+      ],
+      "requires": []
+    },
+    {
+      "id": "pnpm/run",
+      "entryPoint": "pnpm/run.task",
+      "description": "Run one script from the configured pnpm project.",
+      "runtime": "yaml",
+      "files": [
+        {
+          "path": "pnpm/run.task",
+          "sha256": "aed69dea35735cb39c8c0094847566e11813aa545ef5eb19f646124c591220e8"
+        }
+      ],
+      "requires": []
+    },
+    {
       "id": "rust/build",
       "entryPoint": "rust/build.task",
       "description": "Format, lint, build with private-path remapping, and scan executables without changing the version.",

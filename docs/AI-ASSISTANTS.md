@@ -136,10 +136,13 @@ references. Declare typed options and simple boolean `when` guards as needed;
 never construct shell command strings for ordinary argument passing. Interpreters
 must be explicit. The reusable Git task is now only `git/check.task`; invoke/add
 it without `--lang` and do not silently replace consumers' tracked code copies.
-See [direct process steps](TARGETS.md#direct-process-steps). Prefer `{tool: npm}`
-for portable Windows shim resolution. Shared `npm/check.task`, `npm/install.task`,
-and `angular/check.task` are declarative; configure `settings.angular` as the workspace
-path. Angular checks use the installed local CLI. See [frontend tasks](features/frontend-tasks.md).
+See [direct process steps](TARGETS.md#direct-process-steps). Prefer resolved tool
+references for portable Windows shim resolution. Shared `npm/check.task`,
+`npm/install.task`, `pnpm/check.task`, `pnpm/install.task`, `pnpm/run.task`, and
+`angular/check.task` are declarative; configure `settings.angular` as the workspace
+path. Angular checks use the installed local CLI. Vue frameworks retain their
+project-specific scripts and compose them through `_/pnpm/run` rather than a
+misleading generic Vue CLI contract. See [frontend tasks](features/frontend-tasks.md).
 Review missing general `.task` capabilities before adding support scripts.
 For HTTP/JSON workflows, compose native `http`, `json`, `foreach`, `text`, and
 `file` actions. Named results are local to the invocation; loop item references

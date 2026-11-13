@@ -1,0 +1,12 @@
+description: Run one script from the configured pnpm project.
+options:
+  - {name: script, required: true, description: Exact package.json script name to run.}
+  - {name: directory, type: path, default: '.', completion: directory, description: Project directory containing package.json.}
+remarks: Passes the script name as one literal argument to pnpm run. Additional script arguments are not supported.
+requires: [{kind: tool, value: pnpm}]
+examples: ['dotask pnpm/run --script build', 'dotask pnpm/run --script dev --directory web']
+steps:
+  - exec:
+      executable: {tool: pnpm}
+      arguments: [run, {parameter: script}]
+      cwd: {parameter: directory}
