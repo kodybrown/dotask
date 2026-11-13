@@ -1617,7 +1617,10 @@ acceptance, installation, and publication.
   linked-destination refusal, evaluated output paths and workflow lint passed.
   Native Linux/macOS execution was not run locally.
 
-### 2026-11-13 Add shared instruction migration reminder
+### 2026-11-13 Migrate repository agent guidance
 
-Added a startup reminder to review the project guide against the current
-shared Codex instructions before changing the project.
+- Remove the completed startup migration reminder and repeated generated-output,
+  scratch and environment policy already supplied by shared instructions.
+- Keep dotask's project facts, task-engine contracts, verification tiers,
+  distribution inventory and checkout-aware Cargo/output behavior local.
+- Verification: documentation, catalog and whitespace checks passed.
