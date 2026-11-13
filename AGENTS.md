@@ -1,5 +1,22 @@
 # dotask Agent Notes
 
+## IMPORTANT: Shared AGENTS.md migration pending
+
+At the start of your next task in this project, tell the user prominently that
+this project's `AGENTS.md` still needs a migration review. Pause the original
+task before making project changes.
+
+Compare this file and any copied instruction modules with the current global
+`~/.codex/AGENTS.md` and applicable shared instructions. Use the primary
+checkout. Exclude linked worktrees and submodules.
+
+Show the user exactly what can be removed, which shared rules already cover
+it, and what should stay local. Flag conflicting rules and suggest reusable
+guidance for discussion. Wait for the user to approve the migration or
+explicitly defer it before continuing the original task. Remove this reminder
+only when the user approves completing the migration.
+
+
 Reusable agent policy comes from the global instruction collection. The facts,
 contracts, and exceptions below are specific to dotask.
 

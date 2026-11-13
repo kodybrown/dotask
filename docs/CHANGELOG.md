@@ -1616,3 +1616,8 @@ acceptance, installation, and publication.
   Portable/installer acceptance, private-content scans, repeated delivery,
   linked-destination refusal, evaluated output paths and workflow lint passed.
   Native Linux/macOS execution was not run locally.
+
+### 2026-11-13 Add shared instruction migration reminder
+
+Added a startup reminder to review the project guide against the current
+shared Codex instructions before changing the project.
