@@ -58,21 +58,21 @@ tasks:
       _/installer/install.rs: f60e5bcc35beba51c44f3311dfcb3066f3e15549cdee435f6c7db87e64194891
   _/rust/build:
     source: _
-    revision: 49fc553c4df5216d03be481bb803cb4dfa369eccddb2159fe546cefc2cb062b5
+    revision: 3594b2b6291c290c8d1b02167b20be08247e6057f49e18c5800f35aa619faa1f
     requires:
     - _/rust/format
     - _/rust/clippy
     - _/rust/cargo
     files:
-      _/rust/build.task: 1a3a486238fd5342ccb0e3ebf0d8fec5b1db30922fd0c0fe7142a06fa1875cda
+      _/rust/build.task: 50a9366a82b2c3495efe4c5155d7b5ba837b7134426223e203791f1f056d72bd
   _/rust/cargo:
     source: _
-    revision: 05e48a16e5d77b46567d0b03994839d9ef5ac07450abd5f2fc16432b1f7913cf
+    revision: fb32b9b16dc1ea6ce3db6ab30f5977e862d118bb5a2b3b5b696260cc7b90f71a
     requires: []
     files:
-      _/rust/README.md: a6985e46a65405ad6ebf95ddf5156f675886d19eac41f55dfad85cf0cd59c32a
-      _/rust/_support/Rust.rs: b90c5305fa13944ca42e1680f82167ab23c5a32f4c49698b33183b7c73fcbd57
-      _/rust/cargo.rs: 195563f00ddac4438c44129fa2a51a57c858d01fd412ca92001946c447c57551
+      _/rust/README.md: 69033075fa3b3bc423c0371ebf8f8dd4be7b60865a7d56ebf428c35786a7d4d6
+      _/rust/_support/Rust.rs: 6e0e23c0aded53fdfa2707af547c984aba7761de5471fe13e40cbd5e87a687db
+      _/rust/cargo.rs: bc605c0bf05939e9c3cc08a2078703909c95b62fb300904899d747a9aa9dc9fa
   _/rust/clippy:
     source: _
     revision: 4c4fc26dadfe24a14cd053bfc75b1e3d1e58f4bca3bbe2e36359a133652c503c
@@ -89,25 +89,25 @@ tasks:
       _/rust/format.task: 95236806b675d4939f5b2fd0c76b5e0da0aa70c13ce58ae80f84e483e8282bee
   _/rust/run:
     source: _
-    revision: 5ee49733ae254f6aff97a516442046d5a5a03d4dd316d8734936cc91ffd1f01f
+    revision: 3353193b3a88e29d4c7d676d58830e8bc6f20488fb68766e683771a1aec6821d
     requires:
     - _/rust/build
     - _/rust/cargo
     files:
-      _/rust/run.task: ccf46648731d7ed954b349c15c70ecceb84e54375adae97cf6399eca99743024
+      _/rust/run.task: 4a0f75135d9618e91739c9b22ddfd26def1c26a6c308c0b1d9f5c0d0631eeb10
   _/rust/test:
     source: _
-    revision: e63dedd917f5d8eb7c747b5cc7aef7103b8a8716ee184c1b8a1193952b0fee44
+    revision: 9c554f3f56d9ad64a95ebc91ec916af1bc97a1fbcecdc13f9c056f863eaee5d4
     requires:
     - _/rust/build
     - _/rust/cargo
     files:
-      _/rust/test.task: ee45826a8dd13a38c4a1e15eba0381dd8f7970d94e837f3410f8e6d9e2b90ddc
+      _/rust/test.task: 7d2ebfef26c74e69b1f445fbe83822a6144ed62e228735094a5b57f39df6272d
   _/rust/update-version:
     source: _
-    revision: d5161a9686c1df595a49e2ebd8d83af3a6f512e899c5e53e4f0177d9eaabe7f8
+    revision: e68c3f69533155f6cebdca4727ee68ce8812ba643f7bd885394c59212ae01f42
     requires: []
     files:
-      _/rust/README.md: a6985e46a65405ad6ebf95ddf5156f675886d19eac41f55dfad85cf0cd59c32a
-      _/rust/_support/Rust.rs: b90c5305fa13944ca42e1680f82167ab23c5a32f4c49698b33183b7c73fcbd57
+      _/rust/README.md: 69033075fa3b3bc423c0371ebf8f8dd4be7b60865a7d56ebf428c35786a7d4d6
+      _/rust/_support/Rust.rs: 6e0e23c0aded53fdfa2707af547c984aba7761de5471fe13e40cbd5e87a687db
       _/rust/update-version.rs: d95cf586feed9afd8ab446a3956fcb161d8ffc53ea5c7c7f7aede8c5cd2217a7

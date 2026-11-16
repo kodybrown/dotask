@@ -38,9 +38,20 @@ pub fn external_directory(project: &BuildContext, path: &std::path::Path) -> Res
   Ok(())
 }
 pub fn inspected_binary(project: &BuildContext) -> Result<PathBuf> {
-  inspected_executable(project, "dotask")
+  inspected_executable(project, "dotask", "release")
 }
-pub fn inspected_executable(project: &BuildContext, name: &str) -> Result<PathBuf> {
+pub fn inspection_report(project: &BuildContext, profile: &str) -> Result<Value> {
+  let target = target_directory(project)?;
+  Ok(serde_json::from_slice(
+    &fs::read(
+      target
+        .join("rust-build")
+        .join(format!("profile-{profile}/dotask-cli-executables.json")),
+    )
+    .with_context(|| format!("Run build --profile {profile} before staging dotask"))?,
+  )?)
+}
+pub fn inspected_executable(project: &BuildContext, name: &str, profile: &str) -> Result<PathBuf> {
   let data = metadata(project)?;
   let package = data["packages"]
     .as_array()
@@ -48,12 +59,9 @@ pub fn inspected_executable(project: &BuildContext, name: &str) -> Result<PathBu
     .iter()
     .find(|package| package["name"] == "dotask-cli")
     .context("Missing dotask-cli package")?;
-  let report: Value = serde_json::from_slice(
-    &fs::read(target_directory(project)?.join("rust-build/dotask-cli-executables.json"))
-      .context("Run build or test-all before staging dotask")?,
-  )?;
-  if report["version"] != package["version"] || report["profile"] != "release" {
-    dotask_sdk::bail!("Build the current dotask package in release profile before staging");
+  let report = inspection_report(project, profile)?;
+  if report["version"] != package["version"] || report["profile"] != profile {
+    dotask_sdk::bail!("Build the current dotask package in {profile} profile before staging");
   }
   let binary = PathBuf::from(report["binaries"][name].as_str().context("Missing built dotask executable")?);
   let expected = report["sha256"][name].as_str().context("Missing inspected dotask hash")?;

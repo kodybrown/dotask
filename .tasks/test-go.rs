@@ -5,7 +5,7 @@
 // end-dotask
 #[path = "_support/RustBuild.rs"]
 mod rust_build;
-use dotask_sdk::{serde_json, BuildContext, Context, Result, Value};
+use dotask_sdk::{BuildContext, Context, Result};
 fn main() {
   dotask_sdk::run(task);
 }
@@ -72,38 +72,34 @@ fn task(project: &BuildContext) -> Result<()> {
     .map(std::path::PathBuf::from)
     .or_else(|| std::env::var_os("DOINSTALL_TOOL_DIR").map(std::path::PathBuf::from))
     .context("Go installer acceptance requires --doinstall-tools or DOINSTALL_TOOL_DIR with prebuilt native tools")?;
-  let target = rust_build::target_directory(project)?;
-  let report: Value = serde_json::from_slice(&std::fs::read(target.join("rust-build/dotask-cli-executables.json"))?)?;
-  // Retain the native gate's inspected build flags and time, then verify hashes.
-  project.execute(
-    project
-      .command("cargo")
-      .args([
-        "test",
-        "--release",
-        "--locked",
-        "--package",
-        "dotask-cli",
-        "--test",
-        "go_tasks",
-        "--",
-        "--ignored",
-      ])
-      .env("DOINSTALL_TOOL_DIR", project.path(tools))
-      .env_remove("RUSTFLAGS")
-      .env(
-        "CARGO_ENCODED_RUSTFLAGS",
-        report["rustflags"].as_str().context("Missing inspected flags")?,
-      )
-      .env(
-        "RUST_BUILD_TIMESTAMP",
-        report["unix_seconds"]
-          .as_u64()
-          .context("Missing inspected timestamp")?
-          .to_string(),
-      ),
-  )?;
+  let report = rust_build::inspection_report(project, "release")?;
+  // Match the inspected build environment and verify the executable hashes.
+  let mut cargo = project.command("cargo");
+  cargo
+    .args([
+      "test",
+      "--release",
+      "--locked",
+      "--package",
+      "dotask-cli",
+      "--test",
+      "go_tasks",
+      "--",
+      "--ignored",
+    ])
+    .env("DOINSTALL_TOOL_DIR", project.path(tools))
+    .env_remove("RUSTFLAGS")
+    .env(
+      "CARGO_ENCODED_RUSTFLAGS",
+      report["rustflags"].as_str().context("Missing inspected flags")?,
+    );
+  if let Some(timestamp) = report["timestamp_override"].as_str() {
+    cargo.env("RUST_BUILD_TIMESTAMP", timestamp);
+  } else {
+    cargo.env_remove("RUST_BUILD_TIMESTAMP");
+  }
+  project.execute(&mut cargo)?;
   rust_build::inspected_binary(project)?;
-  rust_build::inspected_executable(project, "dotask-doinstall-create-installer")?;
+  rust_build::inspected_executable(project, "dotask-doinstall-create-installer", "release")?;
   Ok(())
 }

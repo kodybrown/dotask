@@ -1635,3 +1635,27 @@ acceptance, installation, and publication.
   boundaries, native launchers and failure propagation in native CLI tests.
 - Verification: Windows `build.cmd test` and all nine focused frontend integration
   tests passed; formatting, documentation, catalog and whitespace checks passed.
+
+### 2026-11-16 Speed up daily Rust builds
+
+- Default shared Rust build, run and test tasks to Cargo dev and forward the
+  selected profile to the native build and test commands. Dotask uses an
+  incremental dev build without debug symbols for daily build/run, and its
+  fast test tier uses the isolated bootstrap profile. Complete verification and
+  installer creation explicitly select the fully optimized release profile.
+- Let Cargo build scripts own embedded timestamps. Retain an explicit
+  RUST_BUILD_TIMESTAMP override across build and tests and record executable
+  paths and inspection hashes separately for each profile. Cached builds retain
+  their embedded identity. Regenerate the canonical shared catalog and sync the
+  producer checkout's managed Rust tasks.
+- Windows warm-cache timings through build.cmd build were 47.99 and 54.13 seconds
+  before and 7.87, 7.95 and 9.23 seconds after. The after samples retain both Cargo
+  executable hashes and modification times and the CLI version banner. Formatting,
+  Clippy, executable inspection and SDK delivery were included in all samples.
+- Verification on Windows x64: build.cmd test passed, followed by release Rust,
+  SDK and Go acceptance. The first test-all run passed 394 of 395 .NET cases.
+  The remaining fixture needed the new staging profile option in its
+  failure-path stub and passed a focused rerun after correction. Formatting,
+  docs and catalog checks passed. Daily run kept the release binary and its
+  inspection record intact. Pinned-tool optimized installer and portable
+  bundle acceptance passed with checked delivery SHA-256 hashes.

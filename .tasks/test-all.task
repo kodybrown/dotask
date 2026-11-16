@@ -7,6 +7,7 @@ steps:
   - run: _/rust/test
     with:
       package: dotask-cli
+      profile: release
       verify: false
   # Invoke our required hook explicitly to forward the .NET configuration and
   # external tools. Generic consumers use the shared task's optional hook.

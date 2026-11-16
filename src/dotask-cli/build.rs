@@ -6,7 +6,13 @@ use std::{env, path::PathBuf, process::Command};
 fn main() {
   let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("../..");
   println!("cargo:rerun-if-env-changed=RUST_BUILD_TIMESTAMP");
-  for path in ["src", "Cargo.toml", "../../.tasks/_support/BuildInfo.rs"] {
+  for path in [
+    "src",
+    "Cargo.toml",
+    "../../Cargo.toml",
+    "../../Cargo.lock",
+    "../../.tasks/_support/BuildInfo.rs",
+  ] {
     println!("cargo:rerun-if-changed={path}");
   }
   // Git state changes independently of Rust source. Watch the actual metadata

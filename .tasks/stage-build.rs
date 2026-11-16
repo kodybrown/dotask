@@ -1,6 +1,7 @@
 // dotask: 1
 // description: Stage the inspected dotask executable and complete SDK layout without rebuilding the CLI.
 // options:
+//   - {name: profile, choices: [dev, release], default: release}
 //   - {name: stage-dir, default: '', completion: directory}
 //   - {name: configuration, alias: c, choices: [Debug, Release], default: Release}
 //   - {name: deliver, type: bool, default: false, description: Copy the finished application to artifacts/releases/OS-ARCH.}
@@ -16,7 +17,8 @@ fn main() {
   dotask_sdk::run(task);
 }
 fn task(project: &BuildContext) -> Result<()> {
-  let binary = rust_build::inspected_binary(project)?;
+  let profile = project.string("profile")?;
+  let binary = rust_build::inspected_executable(project, "dotask", profile)?;
   let directory = match project.string("stage-dir")? {
     "" => binary.parent().context("Executable has no directory")?.to_path_buf(),
     value => project.path(value),
@@ -28,7 +30,7 @@ fn task(project: &BuildContext) -> Result<()> {
   if destination != binary {
     std::fs::copy(&binary, &destination)?;
   }
-  let helper = rust_build::inspected_executable(project, "dotask-doinstall-create-installer")?;
+  let helper = rust_build::inspected_executable(project, "dotask-doinstall-create-installer", profile)?;
   let destination = directory.join(helper.file_name().unwrap());
   if destination != helper {
     std::fs::copy(helper, &destination)?;

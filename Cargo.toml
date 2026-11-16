@@ -8,6 +8,10 @@ lto = true
 strip = true
 codegen-units = 1
 
+[profile.dev]
+debug = 0
+strip = true
+
 # Bootstrap compilation must not replace the inspected release executable that
 # standalone verification and packaging consume later in the same checkout.
 # This disposable runner is a development tool: optimizing/linking it like a

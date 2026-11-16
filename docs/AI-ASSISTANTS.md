@@ -67,6 +67,9 @@ both tracked diffs without changing files or requiring a clean working tree.
 For Rust console tools, install the canonical group with `dotask --save rust`
 then `dotask --add rust` (without a language filter: public tasks are YAML with
 Rust helpers). Keep project entry points thin and leave `format-tasks` false.
+Shared Rust build/run/test default to Cargo dev. Wrappers that stage or verify
+release binaries should select profile release explicitly. Build identity belongs
+to Cargo build scripts, with an optional caller-supplied RUST_BUILD_TIMESTAMP.
 Build/run/test preserve versions; explicit update-version increments patch by
 default or minor/major on request. Edit canonical sources in `shared-tasks/rust/`,
 regenerate and publish the catalog, then sync consumers; never edit their managed

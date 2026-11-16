@@ -201,7 +201,9 @@ The source checkout also contains
 
 Here, `check` checks Git availability. `build` formats, lints, builds and scans
 the native CLI, then stages all three SDKs. `run` executes that inspected binary after
-staging. `test` runs fast development checks. `test-all` builds/tests native dotask,
+staging. `build` and `run` use Cargo's incremental `dev` profile by default.
+Pass `--profile release` for fully optimized binaries. `test` runs fast development
+checks. `test-all` builds/tests the release profile,
 then requires `verify` for the Rust SDK,
 C#/Go SDK and native integration, task formatting, docs, catalog and whitespace.
 `test-go` also requires the prebuilt doinstall tools and explicitly runs the

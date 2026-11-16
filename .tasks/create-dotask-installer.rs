@@ -32,7 +32,7 @@ fn task(project: &BuildContext) -> Result<()> {
   let prepared = Tools::prepare(project)?;
   let tools = std::fs::canonicalize(prepared.path())?;
   if !project.boolean("reuse-build")? {
-    project.exec_target("build", json!({}))?;
+    project.exec_target("build", json!({"profile":"release"}))?;
   }
   // Inspect before staging; neither bootstrap nor assembly may replace this file.
   let binary = rust_build::inspected_binary(project)?;
@@ -58,7 +58,7 @@ fn task(project: &BuildContext) -> Result<()> {
   }
   let stage = tempfile::Builder::new().prefix("dotask-release-stage-").tempdir()?;
   let application = stage.path().join("app");
-  project.exec_target("stage-build", json!({"stage-dir":application}))?;
+  project.exec_target("stage-build", json!({"stage-dir":application,"profile":"release"}))?;
   let destination = output.clone().unwrap_or_else(|| stage.path().join("release"));
   let report = stage.path().join("result.json");
   project.execute(

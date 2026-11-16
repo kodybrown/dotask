@@ -18,14 +18,18 @@ fn task(project: &BuildContext) -> Result<()> {
   check(
     project,
     "stage-build",
-    json!({"configuration":project.string("configuration")?}),
+    json!({"configuration":project.string("configuration")?,"profile":"release"}),
   )?;
-  check(project, "_/rust/cargo.rs", json!({"operation":"test","package":"dotask-sdk"}))?;
+  check(
+    project,
+    "_/rust/cargo.rs",
+    json!({"operation":"test","profile":"release","package":"dotask-sdk"}),
+  )?;
   check(project, "_/rust/clippy", json!({"package":"dotask-sdk"}))?;
   check(
     project,
     "_/rust/cargo.rs",
-    json!({"operation":"test","package":"dotask-release"}),
+    json!({"operation":"test","profile":"release","package":"dotask-release"}),
   )?;
   check(project, "_/rust/clippy", json!({"package":"dotask-release"}))?;
   let tools = doinstall_tools::Tools::prepare(project)?;

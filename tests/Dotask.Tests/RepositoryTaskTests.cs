@@ -233,14 +233,14 @@ public sealed class RepositoryTaskTests
     void Stub( string name, string expression, string options = "[]" ) => project.Target(name,
       "File.AppendAllText(\"order\", " + expression + " + \";\");",
       "// dotask: 1\n// options: " + options + "\n// end-dotask\n");
-    const string configOptions = "[{name: configuration, choices: [Debug, Release]}]";
+    const string configOptions = "[{name: configuration, choices: [Debug, Release]}, {name: profile, choices: [release]}]";
     Stub("_/rust/test", "\"native:\" + BuildContext.Current.Parameters.Get<string>(\"package\") + \":\" + BuildContext.Current.Parameters.Get<bool>(\"verify\")",
-      "[{name: package}, {name: verify, type: bool}]");
+      "[{name: package}, {name: profile, choices: [release]}, {name: verify, type: bool}]");
     Stub("check", "\"check\"");
     Stub("stage-build", "\"stage:\" + BuildContext.Current.Parameters.Get<string>(\"configuration\")", configOptions);
     project.Write(".tasks/_/rust/cargo.rs", """
       // dotask: 1
-      // options: [{name: operation}, {name: package}]
+      // options: [{name: operation}, {name: profile, choices: [release]}, {name: package}]
       // end-dotask
       use std::io::Write;
       fn main() { dotask_sdk::run(|p| {

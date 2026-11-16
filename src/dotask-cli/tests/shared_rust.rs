@@ -135,6 +135,11 @@ fn catalog_tasks_install_with_dependencies_and_run_offline_without_project_polic
   .unwrap();
   let program = "fn main(){ let args: Vec<_> = std::env::args().skip(1).collect(); if args == [\"fail\"] { std::process::exit(17); } println!(\"{}\", args.join(\"|\")); }\n#[test] fn example() { assert_eq!(2 + 2, 4); }\n";
   fs::write(&source, program).unwrap();
+  fs::write(
+    fixture.join("build.rs"),
+    r#"fn main() { println!("cargo:rerun-if-env-changed=RUST_BUILD_TIMESTAMP"); }"#,
+  )
+  .unwrap();
   success(
     Command::new("cargo")
       .current_dir(&fixture)
@@ -177,11 +182,19 @@ fn catalog_tasks_install_with_dependencies_and_run_offline_without_project_polic
   // Only an absent hook is skipped. A real hook runs after Rust tests and its
   // failures, invalid metadata, ambiguity and recursion remain visible.
   let hook = fixture.join(".tasks/verify.task");
-  let fixture_binary = temporary.path().join("target/release").join(if cfg!(windows) {
+  let fixture_binary = temporary.path().join("target/debug").join(if cfg!(windows) {
     "task-fixture.exe"
   } else {
     "task-fixture"
   });
+  success(invoke("_/rust/build", &["--profile", "release"]));
+  let built = fs::metadata(&fixture_binary).unwrap().modified().unwrap();
+  let first = fs::read(&fixture_binary).unwrap();
+  success(invoke("_/rust/cargo", &["--operation", "run"]));
+  success(invoke("_/rust/build", &[]));
+  assert_eq!(fs::metadata(&fixture_binary).unwrap().modified().unwrap(), built);
+  assert_eq!(fs::read(&fixture_binary).unwrap(), first);
+  success(invoke("_/rust/cargo", &["--operation", "run", "--profile", "release"]));
   let executable = serde_json::to_string(&fixture_binary.to_string_lossy().replace('\\', "/")).unwrap();
   fs::write(
     &hook,

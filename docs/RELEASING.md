@@ -76,7 +76,8 @@ $output = Join-Path '/tmp/_code' ('dotask-release-' + [guid]::NewGuid().ToString
 
 Linux uses the same Cargo commands with `./build.sh test-all` and
 `./build.sh create-dotask-installer --reuse-build --output "$output"` on the
-declared Ubuntu baseline. Bare `create-dotask-installer` builds/lints/stages first;
+declared Ubuntu baseline. Daily build and run tasks use Cargo's dev profile.
+The installer task builds, inspects and stages the release profile by default.
 `--reuse-build` requires the existing inspected executable hash and reuses it.
 Both modes assemble and test temporary installations, SDK discovery, Rust/C#/Go
 and YAML task execution, native creator packaging with Rust/Cargo and .NET absent from PATH, and uninstall. They never alter

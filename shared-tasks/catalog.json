@@ -435,7 +435,7 @@
       "files": [
         {
           "path": "rust/build.task",
-          "sha256": "1a3a486238fd5342ccb0e3ebf0d8fec5b1db30922fd0c0fe7142a06fa1875cda"
+          "sha256": "50a9366a82b2c3495efe4c5155d7b5ba837b7134426223e203791f1f056d72bd"
         }
       ],
       "requires": [
@@ -452,15 +452,15 @@
       "files": [
         {
           "path": "rust/README.md",
-          "sha256": "a6985e46a65405ad6ebf95ddf5156f675886d19eac41f55dfad85cf0cd59c32a"
+          "sha256": "69033075fa3b3bc423c0371ebf8f8dd4be7b60865a7d56ebf428c35786a7d4d6"
         },
         {
           "path": "rust/_support/Rust.rs",
-          "sha256": "b90c5305fa13944ca42e1680f82167ab23c5a32f4c49698b33183b7c73fcbd57"
+          "sha256": "6e0e23c0aded53fdfa2707af547c984aba7761de5471fe13e40cbd5e87a687db"
         },
         {
           "path": "rust/cargo.rs",
-          "sha256": "195563f00ddac4438c44129fa2a51a57c858d01fd412ca92001946c447c57551"
+          "sha256": "bc605c0bf05939e9c3cc08a2078703909c95b62fb300904899d747a9aa9dc9fa"
         }
       ],
       "requires": []
@@ -503,7 +503,7 @@
       "files": [
         {
           "path": "rust/run.task",
-          "sha256": "ccf46648731d7ed954b349c15c70ecceb84e54375adae97cf6399eca99743024"
+          "sha256": "4a0f75135d9618e91739c9b22ddfd26def1c26a6c308c0b1d9f5c0d0631eeb10"
         }
       ],
       "requires": [
@@ -514,12 +514,12 @@
     {
       "id": "rust/test",
       "entryPoint": "rust/test.task",
-      "description": "Build once, run locked release-profile tests, then run the project's verify task if present.",
+      "description": "Build once, run locked tests in the selected Cargo profile, then run the project's verify task if present.",
       "runtime": "yaml",
       "files": [
         {
           "path": "rust/test.task",
-          "sha256": "ee45826a8dd13a38c4a1e15eba0381dd8f7970d94e837f3410f8e6d9e2b90ddc"
+          "sha256": "7d2ebfef26c74e69b1f445fbe83822a6144ed62e228735094a5b57f39df6272d"
         }
       ],
       "requires": [
@@ -535,11 +535,11 @@
       "files": [
         {
           "path": "rust/README.md",
-          "sha256": "a6985e46a65405ad6ebf95ddf5156f675886d19eac41f55dfad85cf0cd59c32a"
+          "sha256": "69033075fa3b3bc423c0371ebf8f8dd4be7b60865a7d56ebf428c35786a7d4d6"
         },
         {
           "path": "rust/_support/Rust.rs",
-          "sha256": "b90c5305fa13944ca42e1680f82167ab23c5a32f4c49698b33183b7c73fcbd57"
+          "sha256": "6e0e23c0aded53fdfa2707af547c984aba7761de5471fe13e40cbd5e87a687db"
         },
         {
           "path": "rust/update-version.rs",
