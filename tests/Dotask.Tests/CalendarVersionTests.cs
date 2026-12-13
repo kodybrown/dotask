@@ -5,6 +5,39 @@ namespace DoTask.Tests;
 public sealed class CalendarVersionTests
 {
   [Theory]
+  [InlineData("26001-0030", "1.3.2512.3117-preview.4")]
+  [InlineData("28061-0630", "1.3.2802.2923-preview.4")]
+  [InlineData("26067-0900", "1.3.2603.0803-preview.4")]
+  public void PublishUsesOneUtcStampAcrossCalendarBoundaries( string stamp, string expected )
+  {
+    var publish = CalendarPublish.Resolve("1.3.2405.2015-preview.4", stamp);
+    Assert.Equal(expected, publish.Version);
+    Assert.Equal(stamp, publish.Stamp);
+  }
+
+  [Theory]
+  [InlineData("26000-0030")]
+  [InlineData("26366-0030")]
+  [InlineData("26365-2400")]
+  [InlineData("26365-0160")]
+  [InlineData("26001-00")]
+  public void PublishRejectsInvalidStamps( string stamp )
+    => Assert.Throws<TaskException>(() => CalendarPublish.Resolve("1.3.0", stamp));
+
+  [Fact]
+  public void InstallerUsesProvidedSnapshotAndKeepsFileVersionNumeric()
+  {
+    const string snapshot = """
+      {"version":"1.3.2601.0203-preview.2","commit":"abcdef012345","dirty":true,"git-hash":"short","dirty-suffix":true}
+      """;
+    Assert.Equal(new[] {
+      "-p:Version=1.3.2601.0203-preview.2", "-p:FileVersion=1.3.2601.0203",
+      "-p:InformationalVersion=1.3.2601.0203-preview.2-abcdef0-dirty", "-p:IncludeSourceRevisionInInformationalVersion=false"
+    }, CalendarPublish.InstallerProperties(snapshot));
+    Assert.Throws<TaskException>(() => CalendarPublish.InstallerProperties(snapshot.Replace("abcdef012345", "bad;Other=1")));
+  }
+
+  [Theory]
   [InlineData("2026-10-27T20:00:00Z", "1.3.2610.2714")]
   [InlineData("2026-01-15T21:00:00Z", "1.3.2601.1514")]
   [InlineData("2026-01-01T00:30:00Z", "1.3.2512.3117")]

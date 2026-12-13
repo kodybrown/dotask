@@ -71,6 +71,38 @@ public sealed class SharedDotNetTaskTests
     Assert.Equal(before, File.ReadAllBytes(configuration));
   }
 
+  [Theory]
+  [InlineData(false, "1.2.3|4.5.6.7|original")]
+  [InlineData(true, "1.2.2512.3117|1.2.2512.3117|1.2.2512.3117")]
+  public async Task PublishStampsOnlyOptedInProjectsWithoutEditingThem( bool enabled, string expected )
+  {
+    using var project = new TestProject();
+    CopyShared(project, "dotnet/publish.cs", ".tasks");
+    CopyShared(project, "dotnet/_support/CalendarPublish.cs", ".tasks");
+    CopyShared(project, "dotnet/_support/CalendarVersion.cs", ".tasks");
+    project.Write(".dotasks.yaml", "settings:\n  project: App.csproj\n" +
+      (enabled ? "  app:\n    versioning: calendar\n    git-hash: none\n    dirty-suffix: false\n" : ""));
+    var path = project.Write("App.csproj", """
+      <Project>
+        <PropertyGroup>
+          <Version>1.2.3</Version>
+          <FileVersion>4.5.6.7</FileVersion>
+          <InformationalVersion>original</InformationalVersion>
+        </PropertyGroup>
+        <Target Name="Restore" />
+        <Target Name="Publish">
+          <Message Importance="high" Text="Published $(Version)|$(FileVersion)|$(InformationalVersion)" />
+        </Target>
+      </Project>
+      """);
+    var before = File.ReadAllBytes(path);
+    string[] args = enabled ? ["publish", "--build-stamp", "26001-0030"] : ["publish"];
+    var result = await project.RunAsync(args);
+    Assert.True(result.ExitCode == 0, result.StandardOutput + result.StandardError);
+    Assert.Contains("Published " + expected, result.StandardOutput);
+    Assert.Equal(before, File.ReadAllBytes(path));
+  }
+
   [Fact]
   public async Task PackCreatesConfiguredNuGetPackageInRequestedDirectory()
   {

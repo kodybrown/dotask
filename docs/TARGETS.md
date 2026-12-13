@@ -730,6 +730,23 @@ These settings apply to explicit shared calls as well as project wrappers.
 The task does not impose a product's particular thresholds on other consumers.
 
 
+### .NET publish timestamps
+
+Set `settings.app.versioning: calendar` to stamp `dotask publish` in memory.
+The default `project` policy passes no version overrides. Calendar publishing
+uses the evaluated project Version for major, minor and optional preview,
+with the Utah date and hour described below. Supply `--build-stamp YYDDD-HHMM`
+to choose a UTC instant, including the ordinal day. The task overrides Version,
+numeric FileVersion and InformationalVersion for this invocation only. Explicit
+AssemblyVersion stays unchanged. The display value follows the installer's
+`app.git-hash` and `app.dirty-suffix` settings. The SDK does not append a second hash.
+
+For installer wrappers, include both shared calendar support files installed
+with `dotnet/publish`. Call `CalendarPublish.Resolve` once, pass its Version and
+Stamp to the creator as `app-version` and `build-stamp`, and pass `${build-info}`
+to staging. Spread `CalendarPublish.InstallerProperties` into each publish
+argument list to reuse the creator's snapshot across the payload.
+
 ### .NET calendar version preparation
 
 `dotask update-version` refreshes `major.minor.yyMM.ddHH` in America/Denver.

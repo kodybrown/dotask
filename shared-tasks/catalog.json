@@ -179,8 +179,16 @@
       "runtime": "csharp",
       "files": [
         {
+          "path": "dotnet/_support/CalendarPublish.cs",
+          "sha256": "ba39024335a23070b7de45779d382ea4689150967691f91da0be40c379d4a6fc"
+        },
+        {
+          "path": "dotnet/_support/CalendarVersion.cs",
+          "sha256": "d27e14abd6edbf9af168e95018d97e5d14099ed7bf70041ad6daa7fa61ecaee7"
+        },
+        {
           "path": "dotnet/publish.cs",
-          "sha256": "12c29f926991090869d19c91b1c63090f020f7a01c04ee21aba5e95a64e9d8ce"
+          "sha256": "35804155dafb0f5d98d6f1720f44e325d78e85f0cdb463d69607c0fe129ab0f0"
         }
       ],
       "requires": []

@@ -96,6 +96,8 @@ Keep product-specific values in YAML and thin project entry points. See
 [TARGETS](TARGETS.md#guarded-net-tests) for exact options and platform limits.
 For formatting multiple explicit workspaces use settings.format.solutions;
 --normalize-text false disables broad optional FixEol traversal for vendored code.
+For ephemeral .NET [publish timestamps](TARGETS.md#net-publish-timestamps),
+opt into `settings.app.versioning: calendar`. This leaves project files untouched.
 For .NET version preparation, install
 `dotnet/update-version.cs` and configure `settings.project` (or pass `--project`).
 With no local task, the short `dotask update-version` resolves to the shared task.

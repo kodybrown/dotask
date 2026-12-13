@@ -1659,3 +1659,11 @@ acceptance, installation, and publication.
   docs and catalog checks passed. Daily run kept the release binary and its
   inspection record intact. Pinned-tool optimized installer and portable
   bundle acceptance passed with checked delivery SHA-256 hashes.
+
+### 2026-12-13 Opt-in calendar versions for .NET publishing
+
+- Added Utah calendar timestamps to the shared .NET publish task for projects
+  selecting `app.versioning: calendar`. MSBuild receives per-invocation version
+  overrides without modifying project files. The default policy stays unchanged.
+- Shared the UTC stamp and installer metadata handling with staging tasks so
+  each payload can carry the same version and Git revision.

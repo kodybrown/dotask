@@ -5,6 +5,7 @@
     <RootNamespace>DoTask.Tests</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../shared-tasks/dotnet/_support/CalendarPublish.cs" Link="Shared/CalendarPublish.cs" />
     <Compile Include="../../shared-tasks/dotnet/_support/CalendarVersion.cs" Link="Shared/CalendarVersion.cs" />
     <Compile Include="../../shared-tasks/dotnet/_support/TestProcess.cs" Link="Shared/TestProcess.cs" />
     <EmbeddedResource Include="NativeCliBaseline.json" LogicalName="NativeCliBaseline.json" />
