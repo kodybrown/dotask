@@ -159,12 +159,14 @@ public sealed class BootstrapTests
     {
       using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(2));
       if (!File.Exists(Path.Combine(Project.Root, "Cargo.lock"))) {
-        await ProcessRunner.RunAsync(new ProcessDefinition {
+        var lockfile = await ProcessRunner.RunAsync(new ProcessDefinition {
           Executable = "cargo",
           Arguments = ["generate-lockfile", "--offline"],
           WorkingDirectory = Project.Root,
-          CaptureOutput = true
+          CaptureOutput = true,
+          ThrowOnError = false
         }, timeout.Token);
+        Assert.True(lockfile.ExitCode == 0, lockfile.StandardOutput + lockfile.StandardError);
         var properties = await ProcessRunner.RunAsync(new ProcessDefinition {
           Executable = "dotnet",
           Arguments = ["msbuild", "src/Dotask/Dotask.csproj", "-p:Configuration=Release", "-getProperty:PublishDir"],

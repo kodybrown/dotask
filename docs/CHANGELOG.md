@@ -1678,3 +1678,9 @@ acceptance, installation, and publication.
 - Update the Rust SDK and bootstrap JSON pin and refresh affected TLS,
   certificate, Markdown, filesystem and release ZIP dependencies to address
   published advisories.
+
+### 2026-12-13 Restore offline bootstrap verification
+
+- Replace the withdrawn Serde 1.0.229 family with 1.0.230 in the workspace
+  lockfile so fresh runners can resolve the bootstrap fixture offline.
+- Show Cargo diagnostics when fixture lockfile generation fails.
