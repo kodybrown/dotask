@@ -38,14 +38,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Prepare protected generated-output root
+        id: paths
         shell: pwsh
         run: |
-          $tempAlias = [IO.Path]::GetFullPath('/tmp')
+          $tempAlias = Join-Path ([IO.Path]::GetPathRoot($env:GITHUB_WORKSPACE)) 'tmp'
           if ($env:RUNNER_OS -eq 'Windows' -and !(Test-Path -LiteralPath $tempAlias)) {
             New-Item -ItemType Junction -Path $tempAlias -Target $env:RUNNER_TEMP | Out-Null
           }
-          $root = [IO.Path]::GetFullPath('/tmp/_code')
+          $root = Join-Path $tempAlias '_code'
           New-Item -ItemType Directory -Path $root -Force | Out-Null
+          # Git Bash maps /tmp through TEMP. Pass the resolved native path
+          # to every step so Cargo, cmd, and the artifact action agree.
+          "root=$($root.Replace('\','/'))" >> $env:GITHUB_OUTPUT
           "DOTASK_DEV_TEMP_ROOT=$root" >> $env:GITHUB_ENV
           "TEMP=$root" >> $env:GITHUB_ENV
           "TMP=$root" >> $env:GITHUB_ENV
@@ -58,12 +62,12 @@ jobs:
         env:
           # Integration tests and package checks run from temporary projects
           # outside this checkout's global.json.
-          DOTNET_INSTALL_DIR: /tmp/_code/toolchains/dotnet
+          DOTNET_INSTALL_DIR: ${{ steps.paths.outputs.root }}/toolchains/dotnet
         with:
           global-json-file: global.json
       - name: Verify the pinned .NET SDK outside the checkout
         shell: pwsh
-        working-directory: /tmp/_code
+        working-directory: ${{ steps.paths.outputs.root }}
         run: |
           $pin = Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'global.json') -Raw | ConvertFrom-Json
           $selected = dotnet --version
@@ -83,36 +87,36 @@ jobs:
           cargo run --quiet --locked --package dotask-release -- version
       - name: Download and verify pinned published doinstall tools
         env:
-          TOOLS_OUTPUT: /tmp/_code/dotask/doinstall-bundle
+          TOOLS_OUTPUT: ${{ steps.paths.outputs.root }}/dotask/doinstall-bundle
         run: cargo run --quiet --locked --package dotask-release -- prepare --output "$TOOLS_OUTPUT"
       - name: Verify standalone project with published tools (Windows)
         if: runner.os == 'Windows'
         shell: cmd
         env:
-          DOINSTALL_TOOL_DIR: /tmp/_code/dotask/doinstall-bundle/tools
+          DOINSTALL_TOOL_DIR: ${{ steps.paths.outputs.root }}/dotask/doinstall-bundle/tools
         run: build.cmd test-all
       - name: Verify standalone project with published tools (Linux)
         if: runner.os != 'Windows'
         env:
-          DOINSTALL_TOOL_DIR: /tmp/_code/dotask/doinstall-bundle/tools
+          DOINSTALL_TOOL_DIR: ${{ steps.paths.outputs.root }}/dotask/doinstall-bundle/tools
         run: ./build.sh test-all
       - name: Package inspected build and exercise both native deliveries (Windows)
         if: runner.os == 'Windows'
         shell: cmd
         env:
-          DOINSTALL_TOOL_DIR: /tmp/_code/dotask/doinstall-bundle/tools
-          RELEASE_OUTPUT: /tmp/_code/dotask/release
+          DOINSTALL_TOOL_DIR: ${{ steps.paths.outputs.root }}/dotask/doinstall-bundle/tools
+          RELEASE_OUTPUT: ${{ steps.paths.outputs.root }}/dotask/release
         run: build.cmd create-dotask-installer --reuse-build --output "%RELEASE_OUTPUT%"
       - name: Package inspected build and exercise both native deliveries (Linux)
         if: runner.os != 'Windows'
         env:
-          DOINSTALL_TOOL_DIR: /tmp/_code/dotask/doinstall-bundle/tools
-          RELEASE_OUTPUT: /tmp/_code/dotask/release
+          DOINSTALL_TOOL_DIR: ${{ steps.paths.outputs.root }}/dotask/doinstall-bundle/tools
+          RELEASE_OUTPUT: ${{ steps.paths.outputs.root }}/dotask/release
         run: ./build.sh create-dotask-installer --reuse-build --output "$RELEASE_OUTPUT"
       - uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
         with:
           name: native-${{ matrix.platform }}
-          path: /tmp/_code/dotask/release/*
+          path: ${{ steps.paths.outputs.root }}/dotask/release/*
           if-no-files-found: error
           compression-level: 0
           retention-days: 14

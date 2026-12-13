@@ -6,11 +6,18 @@ cd -- "$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 # Child tools and nested launchers share a protected scratch base. This changes
 # only this process tree, leaving the user's persistent temp settings untouched.
 export DOTASK_DEV_TEMP_ROOT="${DOTASK_DEV_TEMP_ROOT:-/tmp/_code}"
-mkdir -p -- "$DOTASK_DEV_TEMP_ROOT"
+# Refuse foreign caches before running Cargo or staging executable code.
+mkdir -p -m 700 -- "$DOTASK_DEV_TEMP_ROOT"
+if [[ -L "$DOTASK_DEV_TEMP_ROOT" || ! -O "$DOTASK_DEV_TEMP_ROOT" ]] ||
+   ! private_root=$(find "$DOTASK_DEV_TEMP_ROOT" -prune ! -perm -020 ! -perm -002 -print) ||
+   [[ -z "$private_root" ]]; then
+  echo "Unsafe temporary root: $DOTASK_DEV_TEMP_ROOT (requires user ownership and no group or other write access)" >&2
+  exit 1
+fi
 export TMPDIR="$DOTASK_DEV_TEMP_ROOT"
-export GOCACHE="${GOCACHE:-/tmp/_code/dotask/go/objects}"
+export GOCACHE="${GOCACHE:-$DOTASK_DEV_TEMP_ROOT/dotask/go/objects}"
 export GOTMPDIR="${GOTMPDIR:-$DOTASK_DEV_TEMP_ROOT}"
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/_code/${PWD#/}/target}"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$DOTASK_DEV_TEMP_ROOT/${PWD#/}/target}"
 
 dotask_bootstrap_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotask-bootstrap.XXXXXXXX")"
 trap 'rm -rf -- "$dotask_bootstrap_dir"' EXIT

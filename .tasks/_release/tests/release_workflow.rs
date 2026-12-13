@@ -49,8 +49,27 @@ fn main_pushes_publish_manual_runs_only_build_and_only_publisher_can_write() {
     })
     .unwrap();
   assert_eq!(steps[sdk]["with"]["global-json-file"], "global.json");
-  assert_eq!(steps[sdk]["env"]["DOTNET_INSTALL_DIR"], "/tmp/_code/toolchains/dotnet");
-  assert_eq!(steps[sdk + 1]["working-directory"], "/tmp/_code");
+  // A literal /tmp in Git Bash can resolve to a different drive or a second
+  // _code directory when inherited TEMP already points at the scratch root.
+  let root = "${{ steps.paths.outputs.root }}";
+  assert!(steps.iter().any(|step| step["id"] == "paths"));
+  assert_eq!(steps[sdk]["env"]["DOTNET_INSTALL_DIR"], format!("{root}/toolchains/dotnet"));
+  assert_eq!(steps[sdk + 1]["working-directory"], root);
+  let bundle = format!("{root}/dotask/doinstall-bundle");
+  let output = format!("{root}/dotask/release");
+  assert!(steps.iter().any(|step| step["env"]["TOOLS_OUTPUT"] == bundle));
+  for step in steps {
+    if step["run"]
+      .as_str()
+      .is_some_and(|run| run.contains("test-all") || run.contains("create-dotask-installer"))
+    {
+      assert_eq!(step["env"]["DOINSTALL_TOOL_DIR"], format!("{bundle}/tools"));
+      if step["run"].as_str().unwrap().contains("create-dotask-installer") {
+        assert_eq!(step["env"]["RELEASE_OUTPUT"], output);
+      }
+    }
+  }
+  assert_eq!(steps.last().unwrap()["with"]["path"], format!("{output}/*"));
   assert!(steps[sdk + 1]["run"].as_str().unwrap().contains("dotnet --version"));
   // A fast local test pass cannot authorize release packaging. Both native
   // platforms must continue to run every language/installer integration check.

@@ -107,7 +107,7 @@ public sealed class BootstrapTests
         name = "dotask-doinstall-create-installer"
         path = "src/helper.rs"
         [dependencies]
-        serde_json = "=1.0.151"
+        serde_json = "=1.0.157"
         [[bin]]
         name = "dotask"
         path = "src/main.rs"

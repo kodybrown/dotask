@@ -1667,3 +1667,14 @@ acceptance, installation, and publication.
   overrides without modifying project files. The default policy stays unchanged.
 - Shared the UTC stamp and installer metadata handling with staging tasks so
   each payload can carry the same version and Git revision.
+
+### 2026-12-13 Prepare dotask 0.1.6
+
+- Set the CLI and its lockfile entry to 0.1.6. Keep the SDK versions unchanged.
+- Resolve the native CI output root once so Git Bash, Windows command tasks
+  and artifact uploads use the same tool bundle and release directory.
+- Reject linked, foreign-owned or shared-writable Unix scratch roots before
+  using compiled task caches. Honor the chosen root for launcher cache defaults.
+- Update the Rust SDK and bootstrap JSON pin and refresh affected TLS,
+  certificate, Markdown, filesystem and release ZIP dependencies to address
+  published advisories.

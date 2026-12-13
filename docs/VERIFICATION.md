@@ -23,6 +23,10 @@ deliberately trigger errors such as ambiguous target names; the final test
 summary and exit status determine success, rather than isolated error text.
 
 Development scratch belongs below the cleanup-excluded `/tmp/_code` root.
+On Unix, use a real directory owned by your account with no group or other
+write access. The launcher and CLI refuse unsafe roots without changing their
+permissions. On shared hosts, set `DOTASK_DEV_TEMP_ROOT` to a private directory
+under a trusted parent before invoking the launcher.
 The launchers supply that process-local temp root to all children; nested
 launchers reuse it. Cargo output mirrors the checkout path under this root;
 `.NET` output follows the user-level MSBuild policy. C# fixtures, native snapshots,

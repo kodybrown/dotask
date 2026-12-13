@@ -284,7 +284,7 @@ fn zip_entries(reader: impl Read + std::io::Seek) -> Result<Vec<Entry>> {
       !entry.is_dir() && (mode & 0o170000 == 0 || mode & 0o170000 == 0o100000),
       "Only regular archive files allowed"
     );
-    let name = entry.name().to_owned();
+    let name = entry.name()?.into_owned();
     let mut bytes = vec![];
     entry.read_to_end(&mut bytes)?;
     result.push((name, bytes, mode));
@@ -409,7 +409,7 @@ fn inspect_installer(path: &Path, expected: &Inventory, markers: &BTreeSet<Strin
   let mut found = BTreeSet::new();
   for i in 0..archive.len() {
     let mut entry = archive.by_index(i)?;
-    let name = entry.name().to_owned();
+    let name = entry.name()?.into_owned();
     let mode = entry.unix_mode().unwrap_or(0o100644);
     if entry.is_dir() {
       ensure!(
